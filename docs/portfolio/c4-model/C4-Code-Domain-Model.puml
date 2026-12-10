@@ -8,25 +8,9 @@ hide empty members
 
 !include ../../c4-model/legend-stereotype.puml
 
-note as N_LAYERS
-  controller → service → domain ← infra
-  domain = model（实体、聚合、值对象、枚举）
-  + repository（Spring Data 仓储端口）仅此。
-  JPA 映射在 domain.model；无 domain.vo 包。
-  内核：见下方 Domain Kernel 包。
-  首选术语：docs/Glossary.md
-  --
-  controller → service → domain ← infra
-  domain = model (entities, aggregates, value objects, enums)
-  + repository (Spring Data Repository ports) only.
-  JPA mapping lives on domain.model; no domain.vo package.
-  Kernel: Domain Kernel package below.
-  Preferred Terms: docs/Glossary.md
-end note
-
 ' ── Domain Kernel ──────────────────────────────────────────
 package "Domain Kernel\n领域内核" as pkg_base {
-  class AbstractEmbeddable as "AbstractEmbeddable\n可嵌入值对象基类" <<Value Object>> {
+  class AbstractEmbeddable as "AbstractEmbeddable\n可嵌入值对象基类" <<Abstract>> {
     implements Serializable
   }
   class TypedId as "TypedId\n类型化标识" <<Value Object>> {
@@ -37,14 +21,14 @@ package "Domain Kernel\n领域内核" as pkg_base {
     +{static} parseId(text)
     +{static} createId(value)
   }
-  class AbstractImmutable as "AbstractImmutable\n不可变实体基类" <<Entity>> {
+  class AbstractImmutable as "AbstractImmutable\n不可变实体基类" <<Abstract>> {
     implements Persistable, Serializable
     +标识 (id): IdT
     +创建时间 (createdAt): Instant @CreationTimestamp
     --
     +isNew(): Persistable
   }
-  class AbstractEntity as "AbstractEntity\n可变实体基类" <<Entity>> {
+  class AbstractEntity as "AbstractEntity\n可变实体基类" <<Abstract>> {
     +更新时间 (updatedAt): Instant @UpdateTimestamp
     +版本 (version): Long
   }

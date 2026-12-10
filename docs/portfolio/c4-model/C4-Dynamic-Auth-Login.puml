@@ -22,9 +22,4 @@ legend right
   | <<db>> | Amber |
 endlegend
 
-note right of auth
-  Protected APIs require
-  Authorization: Bearer <token>
-end note
-
 @enduml

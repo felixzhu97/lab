@@ -11,10 +11,10 @@ hide members
 
 ' ── Domain Kernel ──────────────────────────────────────────
 package "Domain Kernel\n领域内核" as pkg_base {
-  class AbstractEmbeddable as "AbstractEmbeddable\n可嵌入值对象基类" <<Value Object>>
+  class AbstractEmbeddable as "AbstractEmbeddable\n可嵌入值对象基类" <<Abstract>>
   class TypedId as "TypedId\n类型化标识" <<Value Object>>
-  class AbstractImmutable as "AbstractImmutable\n不可变实体基类" <<Entity>>
-  class AbstractEntity as "AbstractEntity\n抽象实体" <<Entity>>
+  class AbstractImmutable as "AbstractImmutable\n不可变实体基类" <<Abstract>>
+  class AbstractEntity as "AbstractEntity\n抽象实体" <<Abstract>>
   class Money as "Money\n金额" <<Value Object>>
   class CurrencyCode as "CurrencyCode\n币种" <<Value Object>>
   class Symbol as "Symbol\n交易代码" <<Value Object>>
