@@ -5,32 +5,35 @@ hide members
 
 title 领域模型关系 — Three
 
+skinparam nodesep 90
+skinparam ranksep 90
+
 !include ../../c4-model/legend-stereotype.puml
 
 package "Geography\n地理" {
-  class SpherePoint as "SpherePoint\n球面点" <<Value Object>>
   class GeoCoord as "GeoCoord\n地理坐标" <<Value Object>>
-  class GeographyService as "GeographyService\n地理服务" <<Interface>>
+  class SpherePoint as "SpherePoint\n球面点" <<Value Object>>
 }
 
 package "Route\n航线" {
-  class FlightRoute as "FlightRoute\n飞行航线" <<Entity>>
-  class RouteService as "RouteService\n航线服务" <<Interface>>
+  class FlightRoute as "FlightRoute\n飞行航线" <<Value Object>>
+  interface RouteCatalog as "RouteCatalog\n航线目录" <<Interface>>
 }
 
 package "Theme\n主题" {
   class ThemeId as "ThemeId\n主题标识" <<Value Object>>
-  class RouteColor as "RouteColor\n航线颜色" <<Value Object>>
-  class ThemeAppearance as "ThemeAppearance\n主题外观" <<Value Object>>
-  class ThemeService as "ThemeService\n主题服务" <<Interface>>
+  class RgbColor as "RgbColor\n颜色" <<Value Object>>
+  class Lighting as "Lighting\n光照配置" <<Value Object>>
+  class Theme as "Theme\n主题" <<Aggregate Root>>
+  interface ThemeRepository as "ThemeRepository\n主题仓储" <<Interface>>
 }
 
-GeoCoord }o--|| SpherePoint : 投影 / project
-FlightRoute }o--|| GeoCoord : 起点 / origin
-FlightRoute }o--|| GeoCoord : 终点 / destination
-RouteService }o--|| FlightRoute
-ThemeService }o--|| ThemeAppearance
-ThemeAppearance }o--|| ThemeId
-ThemeService }o--|| RouteColor
+GeoCoord ..> SpherePoint
+GeoCoord "2" }o--|| "1" FlightRoute : 端点 / endpoints
+RouteCatalog ..> FlightRoute
+Theme }o--|| ThemeId : 标识 / identity
+Theme }o--|| Lighting : 光照 / lighting
+Theme }o--|| RgbColor : 调色板 / palette
+ThemeRepository ..> Theme
 
 @enduml

@@ -18,11 +18,15 @@
 | ----------- | ----------------- |
 | 球面点 / SpherePoint | 单位球面上的三维笛卡尔坐标点（如：单位球面 (x,y,z)）。<br>Three-dimensional Cartesian coordinate points on the unit sphere. (e.g. unit sphere (x,y,z)). |
 | 地理坐标 / GeoCoord | WGS 84 下的纬度与经度位置（如：39.9°N, 116.4°E）。<br>Latitude and longitude position under WGS 84. (e.g. 39.9°N, 116.4°E). |
+| 单位球面投影 / Unit-sphere Projection | 把地理坐标映射到单位球面三维点的变换。<br>Transformation that maps a geographic coordinate onto a unit-sphere point. |
 | 航线 / FlightRoute | 由起点与终点地理坐标定义的大圆航线（如：PVG → LHR）。<br>A great circle route defined by the geographical coordinates of the origin and destination. (e.g. PVG → LHR). |
-| 默认航线 / DEFAULT_ROUTES | 预置的一组示范城市对航线（如：六条示范大圆航线）。<br>A preset set of sample city-to-city routes. (e.g. six sample great-circle routes). |
-| 主题标识 / ThemeId | 亮色或科技暗色等主题方案的标识（如：bright；tech）。<br>Icons for theme options such as Light or Dark Tech. (e.g. bright；tech). |
-| 主题外观 / ThemeAppearance | 灯光、材质与强调色等主题视觉参数。<br>Visual parameters of the theme, such as lighting, materials, and accent colors. |
-| 航线色 / RouteColor | 航线管状网格的显示颜色。<br>The display color of the route tubular mesh. |
+| 默认航线 / Default Routes | 预置的一组示范城市对航线（如：六条示范大圆航线）。<br>A preset set of sample city-to-city routes. (e.g. six sample great-circle routes). |
+| 航线目录 / RouteCatalog | 提供全部展示航线的查询端口。<br>Query port that supplies every displayed route. |
+| 主题标识 / ThemeId | 亮色或暗色主题方案的标识（如：light；dark）。<br>Identifier of a light or dark theme. (e.g. light; dark). |
+| 主题 / Theme | 主题聚合根：由主题标识、光照配置与调色板构成，维护配色一致性（如：亮色主题）。<br>Theme aggregate root composed of a theme id, lighting and palette, guarding palette consistency. (e.g. light theme). |
+| 光照配置 / Lighting | 点光与半球光的颜色与强度。<br>Color and intensity of the point light and hemisphere light. |
+| 颜色 / RgbColor | 各通道取 0 到 1 的不可变 RGB 颜色（如：0.3、0.8、1.0）。<br>An immutable RGB color with channels in the range 0 to 1. (e.g. 0.3, 0.8, 1.0). |
+| 主题仓储 / ThemeRepository | 按标识重建主题聚合的仓储端口。<br>Repository port that reconstructs the Theme aggregate by id. |
 | 大圆航线 / Great-circle Route | 球面上两点间的最短路径（如：北京→旧金山大圆）。<br>The shortest path between two points on a sphere. (e.g. Beijing→San Francisco great circle). |
 | 场景图 / Scene Graph | 以层级节点组织三维物体与变换的结构。<br>Organize the structure of 3D objects and transformations using hierarchical nodes. |
 | WebGL / WebGL | 浏览器中调用 GPU 绘制三维图形的接口。<br>Interface for calling the GPU to render 3D graphics in the browser. |

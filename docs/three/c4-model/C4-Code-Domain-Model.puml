@@ -3,61 +3,84 @@
 
 title 领域模型 — Three
 
+skinparam nodesep 80
+skinparam ranksep 110
+
 !include ../../c4-model/legend-stereotype.puml
 
 package "Geography\n地理" {
-  class SpherePoint as "SpherePoint\n球面点" <<Value Object>> {
-    + x (x)
-    + y (y)
-    + z (z)
-  }
   class GeoCoord as "GeoCoord\n地理坐标" <<Value Object>> {
     + 纬度 (lat)
     + 经度 (lon)
     --
-    + 投影到球面点() (projectToSpherePoint())
+    + {static} 创建() (create())
+    + 是否相等() (equals())
+    + 投影到单位球面() (projectToUnitSphere())
   }
-  class GeographyService as "GeographyService\n地理服务" <<Interface>>
+  class SpherePoint as "SpherePoint\n球面点" <<Value Object>> {
+    + x
+    + y
+    + z
+    --
+    + 缩放() (scale(radius))
+    + 是否相等() (equals())
+  }
 }
 
 package "Route\n航线" {
-  class FlightRoute as "FlightRoute\n飞行航线" <<Entity>> {
+  class FlightRoute as "FlightRoute\n飞行航线" <<Value Object>> {
     + 起点 (origin) : GeoCoord
     + 终点 (destination) : GeoCoord
     --
-    + {static} 创建() (of())
-    + 端点() (endpoints())
+    + {static} 创建() (create())
+    + 取端点() (getEndpoints())
+    + 是否相等() (equals())
   }
-  class RouteService as "RouteService\n航线服务" <<Interface>> {
-    + 默认航线 (defaultRoutes) : FlightRoute[]
+  interface RouteCatalog as "RouteCatalog\n航线目录" <<Interface>> {
+    + 列出航线() (listRoutes())
   }
 }
 
 package "Theme\n主题" {
   class ThemeId as "ThemeId\n主题标识" <<Value Object>> {
-    + bright
-    + tech
+    + light
+    + dark
   }
-  class RouteColor as "RouteColor\n航线颜色" <<Value Object>> {
-    + r (r)
-    + g (g)
-    + b (b)
+  class RgbColor as "RgbColor\n颜色" <<Value Object>> {
+    + r
+    + g
+    + b
+    --
+    + {static} 创建() (create())
+    + 是否相等() (equals())
   }
-  class ThemeAppearance as "ThemeAppearance\n主题外观" <<Value Object>> {
-    + 类型 (type) : ThemeId
-    + 光照配置 (lightConfig)
-    + 按钮描边 (buttonStroke)
-    + 资源地址 (sourceUrl)
+  class Lighting as "Lighting\n光照配置" <<Value Object>> {
+    + 点光颜色 (pointColor) : RgbColor
+    + 点光强度 (pointIntensity)
+    + 半球光颜色 (hemisphereColor) : RgbColor
+    + 半球光强度 (hemisphereIntensity)
+    --
+    + 是否相等() (equals())
   }
-  class ThemeService as "ThemeService\n主题服务" <<Interface>>
+  class Theme as "Theme\n主题" <<Aggregate Root>> {
+    + 标识 (id) : ThemeId
+    + 光照 (lighting) : Lighting
+    + 调色板 (palette) : readonly RgbColor[]
+    --
+    + {static} 创建() (create())
+    + 取色() (getColor(index))
+  }
+  interface ThemeRepository as "ThemeRepository\n主题仓储" <<Interface>> {
+    + 按标识查找() (findById(id))
+  }
 }
 
-GeoCoord }o--|| SpherePoint : 投影 / project
-FlightRoute }o--|| GeoCoord : 起点 / origin
-FlightRoute }o--|| GeoCoord : 终点 / destination
-RouteService }o--|| FlightRoute
-ThemeService }o--|| ThemeAppearance
-ThemeAppearance }o--|| ThemeId
-ThemeService }o--|| RouteColor
+GeoCoord ..> SpherePoint : 投影 / project
+GeoCoord "2" }o--|| "1" FlightRoute : 端点 / endpoints
+RouteCatalog ..> FlightRoute : 提供 / supplies
+Theme }o--|| ThemeId : 标识 / identity
+Theme }o--|| Lighting : 光照 / lighting
+Theme }o--|| RgbColor : 调色板 / palette
+ThemeRepository ..> Theme : 提供 / supplies
 
 @enduml

@@ -9,7 +9,7 @@ PlantUML C4 视图，描述 Three（交互式 Three.js 地球仪）**现行架�
 ## 视觉轨道
 
 - **Structural C4** — C1–C3、Deployment: [`../../c4-model/style-c4.puml`](../../c4-model/style-c4.puml) 官方 `C4_blue`
-- **Domain model** — `C4-Code-Domain-Model.puml`: [`../../c4-model/style.puml`](../../c4-model/style.puml) 乌鸦脚 · 五类（聚合根/实体/值对象/领域事件/接口）
+- **Domain model** — `C4-Code-Domain-Model.puml`: [`../../c4-model/style.puml`](../../c4-model/style.puml) 乌鸦脚 · 五类（聚合根/实体/值对象/抽象类与接口/领域事件）
 - **Dynamics** — `C4-Dynamic-*`: 同上 `style.puml`
 
 ## 文件
@@ -17,7 +17,7 @@ PlantUML C4 视图，描述 Three（交互式 Three.js 地球仪）**现行架�
 - `C1-Context.puml` — C1: 系统上下文（Browser User、Vercel、Static Assets）
 - `C2-Container.puml` — C2: Angular / 领域文件夹 / Three.js / GSAP
 - `C3-Component.puml` — C3: **单图**：UI + geography/route/theme/globe
-- `C4-Code-Domain-Model.puml` — Code: 产品类型（Glossary Preferred Term）
+- `C4-Code-Domain-Model.puml` — Code: 限界上下文、聚合根与值对象（Glossary Preferred Term）
 - `C4-Deployment.puml` — Deployment: **单图**：本地 `ng serve` + 生产 Vercel
 - `C4-Dynamic-Globe-Bootstrap.puml` — Dynamic: 挂载 → 渲染循环 → dispose
 
@@ -37,7 +37,7 @@ PlantUML C4 视图，描述 Three（交互式 Three.js 地球仪）**现行架�
 
 [C4-Code-Domain-Model.puml](C4-Code-Domain-Model.puml)
 
-按领域文件夹绘制产品类型（Geography / Route / Theme）。Globe 编排见 C3。术语见 [Glossary](../../Glossary.md)。
+按限界上下文绘制领域类型（地理 / 航线 / 主题）。`Theme` 为聚合根，其余为值对象；`ThemeRepository` 与 `RouteCatalog` 为端口。本上下文只读，不设聚合内子实体与领域事件；航线需航班身份时 `FlightRoute` 升级为聚合根。Globe 编排见 C3；代码按图迁移。术语见 [Glossary](../../Glossary.md)。
 
 ## C4 - 部署图
 
