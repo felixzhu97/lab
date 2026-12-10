@@ -29,9 +29,4 @@ postSvc -> postRepo : findById
 postRepo -> db : SELECT social_posts
 db --> ui : 200 SocialPost
 
-note over postSvc, db
-  create 与 get 同一 JPA 数据源
-  （本地 H2 或 Postgres）。
-end note
-
 @enduml

@@ -30,10 +30,4 @@ searchCtrl -> tagRepo : findByTagContainingIgnoreCase
 tagRepo -> db : SELECT hashtags WHERE tag LIKE
 db --> ui : 200 hashtags
 
-note over searchCtrl, db
-  Preferred Term: Search Scope
-  (posts / users / hashtags)。
-  当前为 JPA LIKE / 内存过滤；无 Elasticsearch / FTS5。
-end note
-
 @enduml

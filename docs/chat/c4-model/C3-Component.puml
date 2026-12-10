@@ -122,21 +122,5 @@ Rel(infra_adapters, jpa_store, "JPA")
 Rel(app_services, explore_ml, "AiProxyService /api/v1", "可选")
 Rel(app_services, ollama, "HTTP", "可选")
 
-note right of api_server
-  分层：controller → service → domain ← infra (+ mapper)。
-  Auth 双轨：password HS JWT 或 IAM Bearer。
-  限界上下文见 Glossary Preferred Terms。
-end note
-
-note right of web_app
-  Local Chat Projection：UI 读投影；
-  权威在 Spring + IM Contract。
-end note
-
-note right of ios_app
-  契约见 src/main/ios/docs/API-Contract.md。
-  本轮未改 Swift DDD 投影。
-end note
-
 SHOW_LEGEND()
 @enduml

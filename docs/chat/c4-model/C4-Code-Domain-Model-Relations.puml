@@ -11,8 +11,8 @@ title 领域模型关系 — Chat
 
 ' ── Domain Kernel ──────────────────────────────────────────
 package "Domain Kernel\n领域内核" as pkg_kernel {
-  abstract class AbstractImmutable as "AbstractImmutable\n不可变基类" <<Entity>>
-  abstract class AbstractEntity as "AbstractEntity\n实体基类" <<Entity>>
+  abstract class AbstractImmutable as "AbstractImmutable\n不可变基类" <<Abstract>>
+  abstract class AbstractEntity as "AbstractEntity\n实体基类" <<Abstract>>
 }
 
 AbstractImmutable <|-- AbstractEntity
@@ -63,17 +63,6 @@ package "Message\n消息" as pkg_message {
   class MessageReaction as "MessageReaction\n消息反应" <<Entity>>
   class MessageRead as "MessageRead\n消息已读" <<Entity>>
   interface MessageRepository as "MessageRepository\n消息仓储" <<Interface>>
-  note right of Message
-    参与者校验在 ChatsService 中
-    （非 Chat.ensureParticipant）。
-    软删除：markDeleted() → deleted。
-    clientMsgId 仅属客户端本地聊天投影。
-    ----
-    Participant checks live in ChatsService
-    (not Chat.ensureParticipant).
-    Soft delete: markDeleted() → deleted.
-    clientMsgId is client Local Chat Projection only.
-  end note
   class SpringDataMessageRepository as "SpringDataMessageRepository\nSpring Data 消息仓储"
 }
 
@@ -159,23 +148,6 @@ package "Local Chat Projection\n本地聊天投影" as pkg_projection {
   class CatalogReplaced as "CatalogReplaced\n目录已替换" <<Domain Event>>
   class ChatPreviewChanged as "ChatPreviewChanged\n预览已变更" <<Domain Event>>
   interface ChatProjectionRepository as "ChatProjectionRepository\n聊天投影仓储" <<Interface>>
-  note as N_CLIENT
-    本地聊天投影：UI 读取客户端聚合；
-    权威来源 = Spring + IM 契约。
-    目录与线程为独立聚合；
-    ChatProjectionService / ChatThreadService
-    编排（非 Catalog⊃Thread）。
-    仓储持久化投影行；重建聚合。
-    客户端领域事件：仅进程内 drain。
-    ----
-    Local Chat Projection: UI reads client aggregates;
-    authority = Spring + IM Contract.
-    Catalog and Thread are separate aggregates;
-    ChatProjectionService / ChatThreadService
-    orchestrate (not Catalog⊃Thread).
-    Repository stores projection rows; rebuilds aggregates.
-    Domain Event (client): in-process drain only.
-  end note
 }
 
 ChatCatalog }o..|| ChatId
@@ -195,7 +167,5 @@ ChatCatalog }o..|| CatalogReplaced
 ChatCatalog }o..|| ChatPreviewChanged
 ChatProjectionRepository }o..|| ChatCatalog : 行映射 / rows ↔
 ChatProjectionRepository }o..|| ClientMessage : 行映射 / rows ↔
-N_CLIENT .. ChatThread
-N_CLIENT .. ChatCatalog
 
 @enduml
