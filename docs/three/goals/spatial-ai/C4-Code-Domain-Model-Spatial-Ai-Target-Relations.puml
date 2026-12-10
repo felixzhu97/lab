@@ -20,10 +20,10 @@ title 领域模型关系（目标）— 空间智能
 legend right
   |= Stereotype |= 中文术语 |
   | Bounded Context | 限界上下文 |
-  | Aggregate Root | 聚合根 |
-  | Entity | 实体 |
-  | Value Object | 值对象 |
-  | Domain Event | 领域事件 |
+  |<#EDE7F6> Aggregate Root | 聚合根 |
+  |<#E8F5E9> Entity | 实体 |
+  |<#FFFFFF> Value Object | 值对象 |
+  |<#FFF3E0> Domain Event | 领域事件 |
   | 跨限界上下文 | 虚线 |
 endlegend
 
