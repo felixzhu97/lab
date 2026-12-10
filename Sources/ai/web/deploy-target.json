@@ -1,0 +1,4 @@
+{
+  "$comment": "Single source of truth for the production API origin. Change this value, then run `pnpm run deploy:sync` from Sources/ai/web.",
+  "apiOrigin": "https://explore-ai-3krr.onrender.com"
+}

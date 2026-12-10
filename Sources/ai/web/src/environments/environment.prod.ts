@@ -1,10 +1,12 @@
 // Environment configuration for production (cloud-minimal)
 // Browser calls same-origin /api (Vercel rewrite → Render) so HttpOnly
 // anonymous id cookies stay first-party (SameSite=Lax works).
+import { deployTarget } from './deploy-target.generated';
+
 export const environment = {
   production: true,
   apiBaseUrl: '/api',
-  wsUrl: 'wss://explore-ai-3krr.onrender.com',
+  wsUrl: deployTarget.wsUrl,
   launchDarklyClientSideId: '6a53b2bf3d90280be0afbf03',
   datadog: {
     applicationId: '',

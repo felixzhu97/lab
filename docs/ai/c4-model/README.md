@@ -213,6 +213,8 @@ Browser → Vercel (Angular static) → Render Starter ai (:8080 + H2 ephemeral)
 **Google OAuth redirect URI**: `https://www.felixzhu.chat/login/oauth2/code/google`  
 **GitHub OAuth redirect URI**: `https://www.felixzhu.chat/login/oauth2/code/github`
 
+**Deploy target**: `Sources/ai/web/deploy-target.json` is the only place the Render origin is written. `pnpm run deploy:sync` (in `Sources/ai/web`) regenerates the Vercel rewrites and the production WebSocket URL; the build fails when those files drift from it.
+
 **cloud-minimal**: `module-pipelines` / `module-skills` **开启**；Vision / ASR / MCP / Eval / Ollama **关闭**；Docker `bootJar -PcloudMinimal`（不含 ONNX/Tess4J/MCP jars）；Automations due-scan 默认关闭
 
 ---

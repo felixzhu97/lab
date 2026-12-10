@@ -90,6 +90,10 @@ See [`.env.example`](server/.env.example) for the full list.
 - Deploy: backend on [Render](https://render.com/docs/compute-plans)
   via root [`render.yaml`](../../render.yaml); frontend on
   [Vercel](https://vercel.com) via [`web/vercel.json`](web/vercel.json).
+  The production API host lives only in
+  [`web/deploy-target.json`](web/deploy-target.json): change it there and run
+  `pnpm run deploy:sync` in `web/` to regenerate the Vercel rewrites and the
+  generated WebSocket environment. The build fails when they drift apart.
 
 Run unit tests with `./gradlew :ai-server:test` from the workspace
 root. Run end-to-end tests with `pnpm e2e` in `web/`.
