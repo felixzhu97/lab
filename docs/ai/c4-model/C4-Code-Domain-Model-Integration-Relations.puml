@@ -11,14 +11,14 @@ title 系统对接关系 — AI
 
 package "探索 AI\nAI" {
   package "Core Domain\n核心领域" {
-    class AbstractEmbeddable as "AbstractEmbeddable\n抽象可嵌入类型" <<Entity>>
+    class AbstractEmbeddable as "AbstractEmbeddable\n抽象可嵌入类型" <<Abstract>>
     class TypedId as "TypedId\n类型化标识" <<Entity>>
-    class AbstractImmutableEntity as "AbstractImmutableEntity\n抽象不可变实体" <<Entity>>
-    class AbstractEntity as "AbstractEntity\n抽象实体" <<Entity>>
-    class AbstractOwnerAwareImmutable as "AbstractOwnerAwareImmutable\n归属不可变实体" <<Entity>>
-    class AbstractOwnerAwareEntity as "AbstractOwnerAwareEntity\n归属实体基类" <<Entity>>
-    class AbstractToggleableNamedOwnerEntity as "AbstractToggleableNamedOwnerEntity\n可开关命名实体" <<Entity>>
-    class AbstractToggleableDescribedOwnerEntity as "AbstractToggleableDescribedOwnerEntity\n可开关描述实体" <<Entity>>
+    class AbstractImmutableEntity as "AbstractImmutableEntity\n抽象不可变实体" <<Abstract>>
+    class AbstractEntity as "AbstractEntity\n抽象实体" <<Abstract>>
+    class AbstractOwnerAwareImmutable as "AbstractOwnerAwareImmutable\n归属不可变实体" <<Abstract>>
+    class AbstractOwnerAwareEntity as "AbstractOwnerAwareEntity\n归属实体基类" <<Abstract>>
+    class AbstractToggleableNamedOwnerEntity as "AbstractToggleableNamedOwnerEntity\n可开关命名实体" <<Abstract>>
+    class AbstractToggleableDescribedOwnerEntity as "AbstractToggleableDescribedOwnerEntity\n可开关描述实体" <<Abstract>>
   }
   package "Integration Config\n对接配置" {
     class IntegrationConfig as "IntegrationConfig\n对接配置" <<Aggregate Root>>

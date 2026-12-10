@@ -38,10 +38,4 @@ else message:stream
   svc --> client: SSE task / status-update / artifact-update
 end
 
-note over card, pipe
-  MCP stays a peer for tools inside one Agent.
-  A2A exposes opaque Agents to other systems.
-  Published REST alternative: GET/POST /api/agents.
-end note
-
 @enduml

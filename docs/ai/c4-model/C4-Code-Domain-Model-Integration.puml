@@ -9,28 +9,28 @@ title 系统对接 — AI
 
 package "探索 AI\nAI" {
   package "Core Domain\n核心领域" {
-    class AbstractEmbeddable as "AbstractEmbeddable\n抽象可嵌入类型" <<Entity>> {
+    class AbstractEmbeddable as "AbstractEmbeddable\n抽象可嵌入类型" <<Abstract>> {
       + 标识 (id)
     }
     class TypedId as "TypedId\n类型化标识" <<Entity>> {
       + 标识 (id)
     }
-    class AbstractImmutableEntity as "AbstractImmutableEntity\n抽象不可变实体" <<Entity>> {
+    class AbstractImmutableEntity as "AbstractImmutableEntity\n抽象不可变实体" <<Abstract>> {
       + 标识 (id)
     }
-    class AbstractEntity as "AbstractEntity\n抽象实体" <<Entity>> {
+    class AbstractEntity as "AbstractEntity\n抽象实体" <<Abstract>> {
       + 标识 (id)
     }
-    class AbstractOwnerAwareImmutable as "AbstractOwnerAwareImmutable" <<Entity>> {
+    class AbstractOwnerAwareImmutable as "AbstractOwnerAwareImmutable" <<Abstract>> {
       + 标识 (id)
     }
-    class AbstractOwnerAwareEntity as "AbstractOwnerAwareEntity" <<Entity>> {
+    class AbstractOwnerAwareEntity as "AbstractOwnerAwareEntity" <<Abstract>> {
       + 标识 (id)
     }
-    class AbstractToggleableNamedOwnerEntity as "AbstractToggleableNamedOwnerEntity" <<Entity>> {
+    class AbstractToggleableNamedOwnerEntity as "AbstractToggleableNamedOwnerEntity" <<Abstract>> {
       + 标识 (id)
     }
-    class AbstractToggleableDescribedOwnerEntity as "AbstractToggleableDescribedOwnerEntity" <<Entity>> {
+    class AbstractToggleableDescribedOwnerEntity as "AbstractToggleableDescribedOwnerEntity" <<Abstract>> {
       + 标识 (id)
     }
   }

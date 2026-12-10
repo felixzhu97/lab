@@ -8,42 +8,9 @@ hide empty members
 
 !include ../../c4-model/legend-stereotype.puml
 
-note as N_LAYERS
-  controller → service → domain ← infra。
-  domain = model（实体、聚合、值对象）
-  + event（服务发布的领域事件记录）
-  + repository（持久化与出站端口）仅此。
-  各 feature 在 @EventListener handleXxxEvent 中
-  同步响应他方事件（发布方事务内）；禁止跨 feature 注入。
-  JPA 仓储继承 Spring Data Repository<T, ID>；
-  所有者隔离以显式 OwnerId 查询参数实现。
-  LLM 工具与工作流为 service 内应用端口。
-  规则违例抛出 DomainException(kind, code)。
-  聚合封装不变量；应用层编排用例。
-  ChatMessage 正文经 Spring AI ChatMemory 桥接持久化。
-  内核：见下方 Domain Kernel 与 Common 包。
-  首选术语：docs/Glossary.md
-  --
-  controller → service → domain ← infra.
-  domain = model (entities, aggregates, value objects)
-  + event (Domain Event records published by services)
-  + repository (persistence and gateway ports) only.
-  Features react in @EventListener handleXxxEvent methods,
-  synchronously in the publisher's transaction;
-  no cross-feature injection.
-  JPA repositories extend Spring Data Repository<T, ID>;
-  owner isolation is an explicit OwnerId query argument.
-  LLM tools and workflows are application ports in service.
-  Rule violations raise DomainException(kind, code).
-  Aggregates encapsulate invariants; application orchestrates use cases.
-  ChatMessage bodies persist via Spring AI ChatMemory bridge.
-  Kernel: Domain Kernel + Common packages below.
-  Preferred Terms: docs/Glossary.md
-end note
-
 ' ── Domain Kernel ──────────────────────────────────────────
 package "Domain Kernel\n领域内核" as pkg_base {
-  class AbstractEmbeddable as "AbstractEmbeddable\n抽象可嵌入类型" <<Value Object>> {
+  class AbstractEmbeddable as "AbstractEmbeddable\n抽象可嵌入类型" <<Abstract>> {
     implements Serializable
   }
   class TypedId as "TypedId\n类型化标识" <<Value Object>> {
@@ -53,14 +20,14 @@ package "Domain Kernel\n领域内核" as pkg_base {
     +{static} generate()
     +{static} of(text)
   }
-  class AbstractImmutableEntity as "AbstractImmutableEntity\n抽象不可变实体" <<Entity>> {
+  class AbstractImmutableEntity as "AbstractImmutableEntity\n抽象不可变实体" <<Abstract>> {
     implements Persistable, Serializable
     +id: IdT
     +createdAt: Instant @CreationTimestamp
     --
     +isNew(): Persistable
   }
-  class AbstractEntity as "AbstractEntity\n抽象实体" <<Entity>> {
+  class AbstractEntity as "AbstractEntity\n抽象实体" <<Abstract>> {
     +updatedAt: Instant @UpdateTimestamp
     +version: Long
   }
@@ -72,24 +39,24 @@ TypedId }o--|| AbstractImmutableEntity : 嵌入标识 / embedded id
 
 ' ── Common (owner-aware bases) ─────────────────────────────
 package "Common\n横切" as pkg_common_kernel {
-  class AbstractOwnerAwareImmutable as "AbstractOwnerAwareImmutable\n归属不可变实体" <<Entity>> {
+  class AbstractOwnerAwareImmutable as "AbstractOwnerAwareImmutable\n归属不可变实体" <<Abstract>> {
     +ownerId: OwnerId NOT NULL
     --
     +getOwnerIdValue()
   }
-  class AbstractOwnerAwareEntity as "AbstractOwnerAwareEntity\n归属实体基类" <<Entity>> {
+  class AbstractOwnerAwareEntity as "AbstractOwnerAwareEntity\n归属实体基类" <<Abstract>> {
     +ownerId: OwnerId NOT NULL
     --
     +getOwnerIdValue()
   }
-  class AbstractToggleableNamedOwnerEntity as "AbstractToggleableNamedOwnerEntity\n可开关命名实体" <<Entity>> {
+  class AbstractToggleableNamedOwnerEntity as "AbstractToggleableNamedOwnerEntity\n可开关命名实体" <<Abstract>> {
     +name: String
     +enabled: boolean
     --
     +rename(name)
     +disable()
   }
-  class AbstractToggleableDescribedOwnerEntity as "AbstractToggleableDescribedOwnerEntity\n可开关描述实体" <<Entity>> {
+  class AbstractToggleableDescribedOwnerEntity as "AbstractToggleableDescribedOwnerEntity\n可开关描述实体" <<Abstract>> {
     +description: String
     --
     +updateDescription(text)
@@ -474,18 +441,6 @@ package "Account\n账号" as pkg_account {
     +fromOwnerId: OwnerId
     +toOwnerId: OwnerId
   }
-  note bottom of Account
-    SCIM（规划中）：IAM 推送用户至 /scim/v2/Users。
-    externalId = IAM 用户 id = iam 身份的 subject，
-    故首次登录复用预置账号。非活跃账号不可登录；
-    DELETE 先擦除归属数据。
-    --
-    SCIM (planned): IAM pushes Users to /scim/v2/Users.
-    externalId = IAM user id = subject of the
-    iam identity, so first sign-in reuses
-    the Provisioned Account. Inactive accounts
-    cannot sign in; DELETE erases owner data first.
-  end note
 }
 
 Account }o--|| ExternalIdentity : 标识依据 / identified by
@@ -613,28 +568,6 @@ package "Tool Calling\n工具调用" as pkg_tools {
 }
 
 ' ── cross-cutting (kernel note) ─────────────────────────────
-note as KERNEL_NOTE
-  OwnerId 与归属感知实体基类位于上方 **Common** 包。
-  值对象与属性转换器（OwnerId、枚举、JSON 列表）
-  与使用它们的实体同处 domain.model。
-  类型化 id 为 AbstractEmbeddable 上的 @Embeddable Lombok 类，
-  映射为原生 UUID 列。
-  归属限定仓储方法显式接收 OwnerId
-  （findByIdAndOwnerId、deleteByIdAndOwnerId）；service 持有
-  @Transactional 边界。
-  默认 JPA snake_case 命名；domain 中不使用 @Table/@Column(name=)。
-  --
-  OwnerId and owner-aware entity bases live in
-  the **Common** package above.
-  Value objects and attribute converters (OwnerId, enums, JSON lists)
-  live in domain.model next to the entities that use them.
-  Typed ids are @Embeddable Lombok classes on AbstractEmbeddable,
-  mapped to native UUID columns.
-  Owner-scoped repository methods take the OwnerId explicitly
-  (findByIdAndOwnerId, deleteByIdAndOwnerId); services own
-  the @Transactional boundary.
-  Default JPA snake_case naming; no @Table/@Column(name=) in domain.
-end note
 
 AbstractOwnerAwareEntity <|-- ChatSession : 仅元数据 / metadata only
 AbstractOwnerAwareEntity <|-- RagDocument
@@ -667,10 +600,5 @@ AgentRun }o..|| AgentDefinition : 调用工作者 / invokes worker
 A2aTask }o..|| AgentRun : 映射单次运行 / maps one run
 AgentCard ||--o{ A2aSkill
 A2aMessage }o..|| A2aTask : 启动 / starts
-
-N_LAYERS .. pkg_chat
-N_LAYERS .. pkg_base
-N_LAYERS .. pkg_common_kernel
-KERNEL_NOTE .. pkg_common_kernel
 
 @enduml

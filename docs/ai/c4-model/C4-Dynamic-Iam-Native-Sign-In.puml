@@ -21,9 +21,4 @@ api -> api: 11. JWT → AccountUser / OwnerId
 api --> ios: 12. 200 me payload
 ios --> user: 13. Navigate HomeView
 
-note over ios, api
-  Bearer requests skip CSRF.
-  Resource server: spring.security.oauth2.resourceserver.jwt.issuer-uri.
-end note
-
 @enduml

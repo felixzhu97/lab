@@ -32,9 +32,4 @@ legend right
   | <<external>> | Zinc gray |
 endlegend
 
-note right of ui
-  A2UI chart fence in assistant
-  text when tools return chartable data
-end note
-
 @enduml
