@@ -50,7 +50,7 @@ dependencies {
     implementation("org.springframework.ai:spring-ai-starter-model-anthropic")
     implementation("org.springaicommunity:spring-ai-agent-utils:0.14.0")
     implementation("org.springframework.ai:spring-ai-tool-search-advisor")
-    implementation("com.launchdarkly:launchdarkly-java-server-sdk:7.19.0")
+    implementation("com.launchdarkly:launchdarkly-java-server-sdk:7.19.2")
     implementation("com.github.ben-manes.caffeine:caffeine")
     implementation(libs.scim2.sdk.common)
     implementation("com.fasterxml.jackson.core:jackson-databind")
