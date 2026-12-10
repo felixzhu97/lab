@@ -18,11 +18,6 @@ globe -> canvas: 6. requestAnimationFrame
 globe --> host: 7. GlobeSession
 page --> user: 8. Interactive globe
 
-note right of host
-  On destroy: session.dispose()
-  stops rAF and removes listeners
-end note
-
 user -> page: 9. Leave route / unmount
 page -> host: 10. ngOnDestroy
 host -> globe: 11. dispose()
