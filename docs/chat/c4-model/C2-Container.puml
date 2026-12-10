@@ -41,13 +41,5 @@ Rel(api_server, ollama, "本地聊天", "HTTP")
 Rel(api_server, explore_ai, "AI BFF", "HTTPS")
 Rel(explore_ml, file_storage, "RAG 向量目录", "本地 path")
 
-note right of api_server
-  根目录 Gradle + Spring Boot。
-  Socket.IO = netty-socketio :9002。
-  IM wire SSoT: src/main/im-contract/openapi.yaml
-  （协议制品；非运行时容器；无共享 npm）。
-  Auth: password HS JWT 或 IAM Bearer。
-end note
-
 SHOW_LEGEND()
 @enduml

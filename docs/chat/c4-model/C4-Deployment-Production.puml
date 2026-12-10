@@ -7,12 +7,6 @@ LAYOUT_WITH_LEGEND()
 
 title 部署图 — Chat（生产）
 
-note as N1
-  **现状**：WhatsFeed API 尚未作为托管 Web Service 上线。
-  下图描述 **目标 MVP** 拓扑（Docker 镜像 + 托管 Postgres/Redis），
-  非已运行生产证明。
-end note
-
 Deployment_Node(cdn_edge, "静态托管（计划）", "Vercel 或同类") {
   Container(web_prod, "Web / Admin", "Next.js", "静态 / SSR 前端")
 }

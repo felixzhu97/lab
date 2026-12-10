@@ -35,10 +35,4 @@ else IAM Sign in (native PKCE + Bearer)
   ui --> user : 进入主站 / tabs
 end
 
-note over ui, db
-  Preferred Term: Auth。
-  本地仍可无外部 IdP（密码路径）。
-  IAM 路径与 AI iOS 对称。
-end note
-
 @enduml

@@ -7,24 +7,11 @@ title 领域模型 — Chat（规划）
 
 !include ../../c4-model/legend-stereotype.puml
 
-note as N_PLAN
-  基线：C4-Code-Domain-Model.puml（已建成）。
-  目标：更少聚合根、更清晰边、Glossary 命名（User / Chat / Message / Post）。
-  优先业务域分包（见已建成图）。
-  线缆 SSoT：src/main/im-contract/openapi.yaml
-  ----
-  Base: C4-Code-Domain-Model.puml (as-built).
-  Goals: fewer AggregateRoots, clearer edges,
-  Glossary names (User / Chat / Message / Post).
-  Prefer business-domain packages (see as-built).
-  Wire SSoT: src/main/im-contract/openapi.yaml
-end note
-
-abstract class AbstractImmutable as "AbstractImmutable\n不可变基类" <<Entity>> {
+abstract class AbstractImmutable as "AbstractImmutable\n不可变基类" <<Abstract>> {
   + 标识 (id): String
   + 创建时间 (createdAt): Instant
 }
-abstract class AbstractEntity as "AbstractEntity\n实体基类" <<Entity>> {
+abstract class AbstractEntity as "AbstractEntity\n实体基类" <<Abstract>> {
   + 更新时间 (updatedAt): Instant
   + 版本 (version): long
   # 触达() (touch())
@@ -44,13 +31,6 @@ class User as "User\n用户" <<Aggregate Root>> {
   更新资料() (updateProfile(...))
   标记在线() (markOnline(online))
 }
-note right of User
-  <color:#1A7F37>Glossary 首选术语：User</color>
-  （原 ChatUser）。
-  ----
-  <color:#1A7F37>Glossary Preferred Term: User</color>
-  (was ChatUser).
-end note
 
 class Follow as "Follow\n关注" <<Entity>> {
   关注方标识 (followerId)
@@ -80,13 +60,6 @@ class Participant as "Participant\n会话参与者" <<Entity>> {
  {static} 创建参与者() (createParticipant(...))
   归档 / 静音 (archive / mute)
 }
-note right of Participant
-  <color:#1A7F37>重命名 ChatParticipant → Participant</color>
-  （由 Chat 拥有）。
-  ----
-  <color:#1A7F37>Rename ChatParticipant → Participant</color>
-  (owned by Chat).
-end note
 
 class Message as "Message\n消息" <<Entity>> {
   发送方标识 (senderId)
@@ -100,17 +73,6 @@ class Message as "Message\n消息" <<Entity>> {
   编辑() (edit(content))
   标记删除() (markDeleted())
 }
-note right of Message
-  <color:#CF222E>降级：原为 AggregateRoot</color>
-  <color:#1A7F37>→ Chat 内实体</color>
-  写路径：Chat.ensureParticipant
-  后 Message.createMessage → save。
-  ----
-  <color:#CF222E>Demote: was AggregateRoot</color>
-  <color:#1A7F37>→ Entity inside Chat</color>
-  Write path: Chat.ensureParticipant
-  then Message.createMessage → save.
-end note
 
 class Reaction as "Reaction\n消息反应" <<Entity>> {
   用户标识 (userId)
@@ -144,13 +106,6 @@ class Post as "Post\n帖子" <<Aggregate Root>> {
   --
  {static} 创建() (create(...))
 }
-note right of Post
-  <color:#1A7F37>Glossary 首选术语：Post</color>
-  （原 SocialPost）。
-  ----
-  <color:#1A7F37>Glossary Preferred Term: Post</color>
-  (was SocialPost).
-end note
 
 class Comment as "Comment\n评论" <<Entity>> {
   用户标识 (userId)
@@ -174,32 +129,12 @@ class Notification as "Notification\n通知" <<Entity>> {
   帖子标识? (postId?)
   已读时间? (readAt?)
 }
-note right of Notification
-  <color:#1A7F37>Glossary 首选术语：Notification</color>
-  （原 ActivityNotification）。
-  非聚合根。
-  ----
-  <color:#1A7F37>Glossary Preferred Term: Notification</color>
-  (was ActivityNotification).
-  Not an AggregateRoot.
-end note
 Notification }o--|| Post
 
 class Group as "Group\n群组" <<Entity>> {
   名称 (name)
   创建者标识 (creatorId)
 }
-note right of Group
-  <color:#CF222E>降级 Group 聚合根</color>
-  （原 SocialGroup）
-  <color:#1A7F37>→ 实体 / Chat.type=GROUP</color>
-  消息群组优先用 Chat。
-  ----
-  <color:#CF222E>Demote Group AggregateRoot</color>
-  (was SocialGroup)
-  <color:#1A7F37>→ Entity / Chat.type=GROUP</color>
-  Prefer Chat for messaging groups.
-end note
 
 ' ========== Client Local Chat Projection (planned) ==========
 
@@ -228,13 +163,6 @@ class ThreadMessage as "ThreadMessage\n线程消息" <<Entity>> {
   --
   提升 / 转换 (promote / transition)
 }
-note right of ThreadMessage
-  <color:#1A7F37>客户端消息实体</color>
-  （避免与服务端 Message 冲突）。
-  ----
-  <color:#1A7F37>Client message entity</color>
-  (avoid clash with server Message).
-end note
 
 class ChatCatalog as "ChatCatalog\n会话目录" <<Interface>> {
   摘要列表 (summaries[])
@@ -243,15 +171,6 @@ class ChatCatalog as "ChatCatalog\n会话目录" <<Interface>> {
   应用预览 (applyPreview)
   列出 (list)
 }
-note right of ChatCatalog
-  <color:#CF222E>非 AggregateRoot</color>
-  <color:#1A7F37>→ ReadModel / 列表投影</color>
-  由服务编排；无 Catalog⊃Thread。
-  ----
-  <color:#CF222E>Not AggregateRoot</color>
-  <color:#1A7F37>→ ReadModel / list projection</color>
-  Orchestrated by service; no Catalog⊃Thread.
-end note
 
 interface ChatProjectionRepository as "ChatProjectionRepository\n聊天投影仓储" <<Interface>> {
   列出会话 / 更新会话行 (listChats / upsertChats)
@@ -265,22 +184,5 @@ ThreadMessage }o--|| DeliveryStatus
 ChatCatalog }o..|| ChatId
 ChatProjectionRepository }o..|| ChatCatalog
 ChatProjectionRepository }o..|| ThreadMessage
-
-note as N_EVENTS
-  客户端领域事件（仅进程内）：
-  ThreadHydrated、MessageAccepted、
-  DeliveryStatusChanged、ChatPreviewChanged、…
-  <color:#CF222E>不要建模为网络事件。</color>
-  ----
-  Client DomainEvents (in-process only):
-  ThreadHydrated, MessageAccepted,
-  DeliveryStatusChanged, ChatPreviewChanged, …
-  <color:#CF222E>Do not model as network events.</color>
-end note
-N_EVENTS .. ChatThread
-
-N_PLAN .. User
-N_PLAN .. Chat
-N_PLAN .. ChatThread
 
 @enduml

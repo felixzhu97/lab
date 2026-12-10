@@ -22,9 +22,4 @@ api -> db: 11. IamUserProvisioner → ChatUser
 api --> ios: 12. 200 me
 ios --> user: 13. Navigate main tabs
 
-note over ios, api
-  Dual-track filter keeps password HS JWT.
-  Preferred client: chat-ios.
-end note
-
 @enduml

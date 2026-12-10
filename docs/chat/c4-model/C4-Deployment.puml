@@ -44,12 +44,5 @@ Rel(api, uploads, "UPLOAD_DIR")
 Rel(api, explore_ml, "HTTP", "ML_API_URL，可选")
 Rel(explore_ml, qdrant_dir, "RAG path=", "本地")
 
-note as N_PROD
-  **生产（目标简述，非已上线证明）**：
-  Web/Admin 可静态托管；API 容器绑定 $PORT；
-  DATABASE_URL 可切换 Postgres；缓存可再接 Redis。
-  本地 **不** 默认 docker compose。
-end note
-
 SHOW_LEGEND()
 @enduml
