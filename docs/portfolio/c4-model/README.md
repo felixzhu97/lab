@@ -5,7 +5,7 @@ FinPulse 单体仓的 PlantUML C4 图。
 ## Visual tracks
 
 - **Structural C4** — C1–C3、Deployment: [`../../c4-model/style-c4.puml`](../../c4-model/style-c4.puml) 官方 `C4_blue`
-- **Domain + Dynamics** — Code 领域模型、`C4-Dynamic-*`: [`../../c4-model/style.puml`](../../c4-model/style.puml) 乌鸦脚 · 五类（聚合根/实体/值对象/领域事件/接口）
+- **Domain + Dynamics** — Code 领域模型、`C4-Dynamic-*`: [`../../c4-model/style.puml`](../../c4-model/style.puml) 乌鸦脚 · 五类（聚合根/实体/值对象/抽象类与接口/领域事件）
 
 样式以工作区共用文件为准；领域图用乌鸦脚 `style.puml`（五类 stereotype）；结构图用 `style-c4.puml` 的 `C4_blue`。
 

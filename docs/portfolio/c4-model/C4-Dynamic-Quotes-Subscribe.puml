@@ -27,9 +27,4 @@ legend right
   | <<external>> | Zinc gray |
 endlegend
 
-note right of py
-  Documented in docs/api.md:
-  WS /ws/quotes subscribe payload.
-end note
-
 @enduml

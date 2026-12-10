@@ -26,9 +26,4 @@ legend right
   | <<db>> | Amber |
 endlegend
 
-note right of java
-  Java is the public entry (:8801);
-  analytics composition stays on :8800.
-end note
-
 @enduml
