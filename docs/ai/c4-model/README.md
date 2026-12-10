@@ -209,7 +209,7 @@ Browser → Vercel (Angular static) → Render Starter ai (:8080 + H2 ephemeral)
 **Prod frontend**: `https://www.felixzhu.chat` (Vercel)  
 **Prod API (browser)**: same-origin `/api` → Vercel rewrite → Render  
 **Prod OAuth (browser)**: same-origin `/oauth2/*` + `/login/oauth2/*` → Vercel rewrite → Render  
-**Prod API (direct)**: `https://ai-3krr.onrender.com/api`  
+**Prod API (direct)**: `https://explore-ai-3krr.onrender.com/api`  
 **Google OAuth redirect URI**: `https://www.felixzhu.chat/login/oauth2/code/google`  
 **GitHub OAuth redirect URI**: `https://www.felixzhu.chat/login/oauth2/code/github`
 
