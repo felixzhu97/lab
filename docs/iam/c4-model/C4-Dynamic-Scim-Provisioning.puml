@@ -53,10 +53,4 @@ else Retries exhausted
   db -> listener: ProvisioningResubmitter (every 5 min)\n+ republish on restart
 end
 
-note over idp, ai
-  Unassigned / deactivated → PATCH active=false (account kept, marked stale)
-  IAM user deleted → DELETE on every target holding a Provisioned Account
-  Deleted or disabled users get no new tokens and lose live sessions; users resolve by IAM user id, never by username
-end note
-
 @enduml

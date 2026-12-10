@@ -26,9 +26,4 @@ api -> api: 13. Map sub/email → AccountUser / ChatUser
 api --> ios: 14. 200 (e.g. /api/account/me or /auth/me)
 ios --> user: 15. Navigate to Home / main tabs
 
-note over ios, api
-  Preferred clients: ai-ios, chat-ios.
-  Chat also keeps password HS JWT login as a separate path.
-end note
-
 @enduml
