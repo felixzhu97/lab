@@ -4,7 +4,7 @@
 
 目标态见 [`Goals.md`](../Goals.md)；勿与现行模型混写。
 
-结构图用官方 C4_blue；领域模型用乌鸦脚（IE）表示法，仅五种类型：聚合根 / 实体 / 值对象 / 领域事件 / 接口。正交直线、双语、淡彩表头 + 白身。
+结构图用官方 C4_blue；领域模型用乌鸦脚（IE）表示法，仅五种类型：聚合根 / 实体 / 值对象 / 抽象类与接口 / 领域事件。正交直线、双语、淡彩表头 + 白身。
 
 ## 文件
 
@@ -15,7 +15,7 @@
 - `C4-Code-Domain-Model-Integration.puml` — 代码 / 对接：工作区 ↔ 外部平台（含字段）
 - `C4-Code-Domain-Model-Integration-Relations.puml` — 代码 / 对接关系：同上，仅结构
 - `style.puml` — 领域乌鸦脚样式
-- `legend-stereotype.puml` — 聚合根 / 实体 / 值对象 / 领域事件 / 接口图例
+- `legend-stereotype.puml` — 聚合根 / 实体 / 值对象 / 抽象类与接口 / 领域事件图例
 - `legend-stereotype-integration.puml` — 同上 + 同/跨上下文连线约定
 - `style-c4.puml` — C1–C3 / 部署：C4-PlantUML `C4_blue` 填充色
 

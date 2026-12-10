@@ -30,18 +30,18 @@ skinparam class {
   StereotypeFontColor #78909C
 }
 
-' Aggregate Root — soft green
+' Aggregate Root — soft lavender
 skinparam class<<Aggregate Root>> {
   BackgroundColor #FFFFFF
   BorderColor #000000
   FontColor #263238
-  HeaderBackgroundColor #E0F2E9
+  HeaderBackgroundColor #EDE7F6
 }
 skinparam class<<AggregateRoot>> {
   BackgroundColor #FFFFFF
   BorderColor #000000
   FontColor #263238
-  HeaderBackgroundColor #E0F2E9
+  HeaderBackgroundColor #EDE7F6
 }
 
 ' Entity — lighter green
@@ -52,18 +52,18 @@ skinparam class<<Entity>> {
   HeaderBackgroundColor #E8F5E9
 }
 
-' Value Object — soft lavender
+' Value Object — white
 skinparam class<<Value Object>> {
   BackgroundColor #FFFFFF
   BorderColor #000000
   FontColor #263238
-  HeaderBackgroundColor #EDE7F6
+  HeaderBackgroundColor #FFFFFF
 }
 skinparam class<<ValueObject>> {
   BackgroundColor #FFFFFF
   BorderColor #000000
   FontColor #263238
-  HeaderBackgroundColor #EDE7F6
+  HeaderBackgroundColor #FFFFFF
 }
 
 ' Domain Event — soft orange
@@ -80,12 +80,28 @@ skinparam class<<DomainEvent>> {
   HeaderBackgroundColor #FFF3E0
 }
 
-' Interface (仓储 / 领域服务端口) — soft indigo
+' Interface (仓储 / 领域服务端口) — soft blue
 skinparam class<<Interface>> {
   BackgroundColor #FFFFFF
   BorderColor #000000
   FontColor #263238
-  HeaderBackgroundColor #E8EAF6
+  HeaderBackgroundColor #E3F2FD
+}
+
+' Abstract (抽象类) — soft blue
+skinparam class<<Abstract>> {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #263238
+  HeaderBackgroundColor #E3F2FD
+}
+
+' Domain Service (目标态领域服务) — soft blue
+skinparam class<<Domain Service>> {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #263238
+  HeaderBackgroundColor #E3F2FD
 }
 
 skinparam package {
