@@ -11,10 +11,10 @@ hide members
 
 ' ── Domain Kernel ──────────────────────────────────────────
 package "Domain Kernel\n领域内核" as pkg_base {
-  class AbstractEmbeddable as "AbstractEmbeddable\n抽象可嵌入类型" <<Value Object>>
+  class AbstractEmbeddable as "AbstractEmbeddable\n抽象可嵌入类型" <<Abstract>>
   class TypedId as "TypedId\n类型化标识" <<Value Object>>
-  class AbstractImmutableEntity as "AbstractImmutableEntity\n抽象不可变实体" <<Entity>>
-  class AbstractEntity as "AbstractEntity\n抽象实体" <<Entity>>
+  class AbstractImmutableEntity as "AbstractImmutableEntity\n抽象不可变实体" <<Abstract>>
+  class AbstractEntity as "AbstractEntity\n抽象实体" <<Abstract>>
 }
 
 AbstractEmbeddable <|-- TypedId
@@ -23,10 +23,10 @@ TypedId }o--|| AbstractImmutableEntity : 嵌入标识 / embedded id
 
 ' ── Common (owner-aware bases) ─────────────────────────────
 package "Common\n横切" as pkg_common_kernel {
-  class AbstractOwnerAwareImmutable as "AbstractOwnerAwareImmutable\n归属不可变实体" <<Entity>>
-  class AbstractOwnerAwareEntity as "AbstractOwnerAwareEntity\n归属实体基类" <<Entity>>
-  class AbstractToggleableNamedOwnerEntity as "AbstractToggleableNamedOwnerEntity\n可开关命名实体" <<Entity>>
-  class AbstractToggleableDescribedOwnerEntity as "AbstractToggleableDescribedOwnerEntity\n可开关描述实体" <<Entity>>
+  class AbstractOwnerAwareImmutable as "AbstractOwnerAwareImmutable\n归属不可变实体" <<Abstract>>
+  class AbstractOwnerAwareEntity as "AbstractOwnerAwareEntity\n归属实体基类" <<Abstract>>
+  class AbstractToggleableNamedOwnerEntity as "AbstractToggleableNamedOwnerEntity\n可开关命名实体" <<Abstract>>
+  class AbstractToggleableDescribedOwnerEntity as "AbstractToggleableDescribedOwnerEntity\n可开关描述实体" <<Abstract>>
   class OwnerId as "OwnerId\n所有者标识" <<Value Object>>
   interface "OwnerScopedRepository<E, I>\n归属仓储契约" as OwnerScopedRepository <<Interface>>
   class AiInvocationCompletedEvent as "AiInvocationCompletedEvent\nAI 调用完成事件" <<Domain Event>>
@@ -118,18 +118,6 @@ package "Account\n账号" as pkg_account {
   class ClientId as "ClientId\n客户端 ID" <<Value Object>>
   class OwnerErasureRequestedEvent as "OwnerErasureRequestedEvent\n归属数据清除事件" <<Domain Event>>
   class GuestLinkedToAccountEvent as "GuestLinkedToAccountEvent\n访客并入账号事件" <<Domain Event>>
-  note bottom of Account
-    SCIM（规划中）：IAM 推送用户至 /scim/v2/Users。
-    externalId = IAM 用户 id = iam 身份的 subject，
-    故首次登录复用预置账号。非活跃账号不可登录；
-    DELETE 先擦除归属数据。
-    --
-    SCIM (planned): IAM pushes Users to /scim/v2/Users.
-    externalId = IAM user id = subject of the
-    iam identity, so first sign-in reuses
-    the Provisioned Account. Inactive accounts
-    cannot sign in; DELETE erases owner data first.
-  end note
 }
 
 Account }o--|| ExternalIdentity : 标识依据 / identified by

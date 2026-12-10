@@ -33,10 +33,4 @@ else Delete
   ctrl --> iam: 9c. 204
 end
 
-note over iam, db
-  Only iam accounts are visible; filters: userName eq / externalId eq.
-  Deactivated accounts fail requireActive on sign-in (403 ACCOUNT_INACTIVE).
-  Machine tokens (aud contains sub) never create accounts on /api sign-in.
-end note
-
 @enduml

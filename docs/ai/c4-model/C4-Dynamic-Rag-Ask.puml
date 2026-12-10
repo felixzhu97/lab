@@ -29,9 +29,4 @@ legend right
   | <<external>> | Zinc gray |
 endlegend
 
-note right of api
-  Empty READY corpus:
-  refuse ungrounded citations
-end note
-
 @enduml

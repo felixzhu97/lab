@@ -8,7 +8,7 @@ PlantUML 绘制的 C4 架构模型，描述 AI Chat & Agent Platform 完整架�
 
 
 - **Structural C4** — C1–C3, Deployment: [`../../c4-model/style-c4.puml`](../../c4-model/style-c4.puml) 官方 `C4_blue`
-- **Domain model** — `C4-Code-Domain-Model.puml`: [`../../c4-model/style.puml`](../../c4-model/style.puml) 乌鸦脚 · 五类（聚合根/实体/值对象/领域事件/接口）
+- **Domain model** — `C4-Code-Domain-Model.puml`: [`../../c4-model/style.puml`](../../c4-model/style.puml) 乌鸦脚 · 五类（聚合根/实体/值对象/抽象类与接口/领域事件）
 - **Dynamics** — `C4-Dynamic-*`: 同上 `style.puml`
 
 ## 文件
@@ -59,7 +59,7 @@ PlantUML 绘制的 C4 架构模型，描述 AI Chat & Agent Platform 完整架�
 
 [C4-Code-Domain-Model.puml](C4-Code-Domain-Model.puml)
 
-按 `com.ai.*.domain` 分包；乌鸦脚表示法；仅聚合根 / 实体 / 值对象 / 领域事件 / 接口（见图例）。成员使用 `+field: Type` / `+method()`。术语见 [Glossary](../../Glossary.md) Appendix A。
+按 `com.ai.*.domain` 分包；乌鸦脚表示法；仅聚合根 / 实体 / 值对象 / 抽象类与接口 / 领域事件（见图例）。成员使用 `+field: Type` / `+method()`。术语见 [Glossary](../../Glossary.md) Appendix A。
 
 ---
 

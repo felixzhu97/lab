@@ -29,9 +29,4 @@ legend right
   | <<external>> | Zinc gray |
 endlegend
 
-note right of api
-  Mutations require
-  X-Requested-With: XMLHttpRequest
-end note
-
 @enduml

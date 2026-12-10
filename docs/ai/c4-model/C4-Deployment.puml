@@ -80,16 +80,5 @@ Rel(backend_prod, openai, "Image + TTS", "HTTPS")
 Rel(backend_prod, serper, "searchWeb", "HTTPS")
 Rel(backend_prod, resend, "Automation mail", "HTTPS")
 
-note right of prod
-  **cloud-minimal prod**
-  · Vercel: https://www.felixzhu.chat
-  · Render: ai :8080 (512MB, no javaagent)
-  · **On**: module-pipelines / module-skills
-  · **Off**: Vision / ASR / MCP / Eval / Ollama
-  · Docker bootJar -PcloudMinimal (no ONNX/Tess4J/MCP jars)
-  · Automations due-scan off by default
-  · H2 ephemeral — restart clears data
-end note
-
 SHOW_LEGEND()
 @enduml
