@@ -19,11 +19,11 @@ title 领域模型（目标）— 零信任
 legend right
   |= Stereotype |= 中文术语 |
   | Bounded Context | 限界上下文 |
-  | Aggregate Root | 聚合根 |
-  | Entity | 实体 |
-  | Value Object | 值对象 |
-  | Domain Event | 领域事件 |
-  | Domain Service | 领域服务 |
+  |<#EDE7F6> Aggregate Root | 聚合根 |
+  |<#E8F5E9> Entity | 实体 |
+  |<#FFFFFF> Value Object | 值对象 |
+  |<#E3F2FD> Domain Service | 领域服务 |
+  |<#FFF3E0> Domain Event | 领域事件 |
   | 跨限界上下文 | 虚线；仅标识 · 事件 · 契约 |
 endlegend
 

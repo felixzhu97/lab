@@ -3,7 +3,6 @@
 hide stereotype
 hide circle
 
-
 title 领域模型关系 — IAM
 
 hide members
@@ -13,9 +12,9 @@ hide members
 package "Domain Kernel\n领域内核" as pkg_kernel {
   class "AbstractImmutableEntity\n不可变实体基类" as AbstractImmutableEntity<IdT> <<Entity>> 
   class "AbstractEntity\n可变聚合基类" as AbstractEntity<IdT> <<Entity>> 
-  class AbstractEmbeddable as "AbstractEmbeddable\n可嵌入值对象基类" <<Value Object>>
-  class AbstractNamedEntity as "AbstractNamedEntity\n具名聚合基类" <<Entity>>
-  class AbstractAuditEvent as "AbstractAuditEvent\n不可变审计聚合基类" <<Domain Event>>
+  class AbstractEmbeddable as "AbstractEmbeddable\n可嵌入值对象基类" <<Abstract>>
+  class AbstractNamedEntity as "AbstractNamedEntity\n具名聚合基类" <<Abstract>>
+  class AbstractAuditEvent as "AbstractAuditEvent\n不可变审计聚合基类" <<Abstract>>
   class DomainStrings as "DomainStrings\n域字符串校验"
 }
 
@@ -144,17 +143,6 @@ package "Federation\n联邦" as pkg_federation {
   class RedirectUri as "RedirectUri\n重定向 URI" <<Value Object>>
   class OAuthClientRegisteredEvent as "OAuthClientRegisteredEvent\nOAuth 客户端已注册事件" <<Domain Event>>
   class OAuthClientScopesChangedEvent as "OAuthClientScopesChangedEvent\nOAuth 客户端范围已变更事件" <<Domain Event>>
-  note right of OAuthClient
-    公共客户端（ai-ios / chat-ios）：
-    须 PKCE；允许自定义 scheme 的 RedirectUri
-    （com.lab.*://oauth/callback）。
-    范围经 SAS oauth2_registered_client.scopes 持久化。
-    --
-    Public clients (ai-ios / chat-ios):
-    requireProofKey; custom-scheme RedirectUri
-    (com.lab.*://oauth/callback) allowed.
-    Scopes persist via SAS oauth2_registered_client.scopes.
-  end note
 }
 
 FederatedIdentity --|> AbstractImmutableEntity

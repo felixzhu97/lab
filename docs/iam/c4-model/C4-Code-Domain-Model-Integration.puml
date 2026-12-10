@@ -9,19 +9,19 @@ title 系统对接 — IAM
 
 package "探索 IAM\nIAM" {
   package "Core Domain\n核心领域" {
-    class AbstractImmutableEntity as "AbstractImmutableEntity\n不可变实体基类" <<Entity>> {
+    class AbstractImmutableEntity as "AbstractImmutableEntity\n不可变实体基类" <<Abstract>> {
       + 标识 (id)
     }
-    class AbstractEntity as "AbstractEntity\n可变聚合基类" <<Entity>> {
+    class AbstractEntity as "AbstractEntity\n可变聚合基类" <<Abstract>> {
       + 标识 (id)
     }
-    class AbstractEmbeddable as "AbstractEmbeddable\n可嵌入值对象基类" <<Entity>> {
+    class AbstractEmbeddable as "AbstractEmbeddable\n可嵌入值对象基类" <<Abstract>> {
       + 标识 (id)
     }
-    class AbstractNamedEntity as "AbstractNamedEntity\n具名聚合基类" <<Entity>> {
+    class AbstractNamedEntity as "AbstractNamedEntity\n具名聚合基类" <<Abstract>> {
       + 标识 (id)
     }
-    class AbstractAuditEvent as "AbstractAuditEvent\n不可变审计聚合基类" <<Entity>> {
+    class AbstractAuditEvent as "AbstractAuditEvent\n不可变审计聚合基类" <<Abstract>> {
       + 标识 (id)
     }
     class DomainStrings as "DomainStrings\n域字符串校验" <<Entity>> {

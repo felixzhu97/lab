@@ -3,7 +3,6 @@
 hide stereotype
 hide circle
 
-
 title 领域模型 — IAM
 hide empty members
 
@@ -19,11 +18,11 @@ package "Domain Kernel\n领域内核" as pkg_kernel {
     +版本 (version): Long
     # touch()
   }
-  class AbstractEmbeddable as "AbstractEmbeddable\n可嵌入值对象基类" <<Value Object>>
-  class AbstractNamedEntity as "AbstractNamedEntity\n具名聚合基类" <<Entity>> {
+  class AbstractEmbeddable as "AbstractEmbeddable\n可嵌入值对象基类" <<Abstract>>
+  class AbstractNamedEntity as "AbstractNamedEntity\n具名聚合基类" <<Abstract>> {
     +名称 (name): String
   }
-  class AbstractAuditEvent as "AbstractAuditEvent\n不可变审计聚合基类" <<Domain Event>> {
+  class AbstractAuditEvent as "AbstractAuditEvent\n不可变审计聚合基类" <<Abstract>> {
     --
     +getOccurredAt()
     +occurredBefore(instant)
@@ -212,14 +211,6 @@ package "Identity\n身份" as pkg_identity {
   }
 }
 
-note right of WebAuthnCredential
-  由 Spring Security JDBC 持久化
-  PublicKeyCredential / UserCredential 仓储
-  --
-  Persisted by Spring Security JDBC
-  PublicKeyCredential / UserCredential repos
-end note
-
 User --|> AbstractEntity
 Group --|> AbstractEntity
 Role --|> AbstractNamedEntity
@@ -404,17 +395,6 @@ package "Federation\n联邦" as pkg_federation {
   class OAuthClientScopesChangedEvent as "OAuthClientScopesChangedEvent\nOAuth 客户端范围已变更事件" <<Domain Event>> {
     +客户端 ID (clientId): String
   }
-  note right of OAuthClient
-    公共客户端（ai-ios / chat-ios）：
-    须 PKCE；允许自定义 scheme 的 RedirectUri
-    （com.lab.*://oauth/callback）。
-    范围经 SAS oauth2_registered_client.scopes 持久化。
-    --
-    Public clients (ai-ios / chat-ios):
-    requireProofKey; custom-scheme RedirectUri
-    (com.lab.*://oauth/callback) allowed.
-    Scopes persist via SAS oauth2_registered_client.scopes.
-  end note
 }
 
 FederatedIdentity --|> AbstractImmutableEntity
@@ -478,19 +458,5 @@ DataAccessLog }o--|| ReasonCode
 DataAccessLog }o..|| AccessDecision : 记录 / records
 AccessEvaluatedEvent }o..|| DataAccessLog : 处理入库 / handled into
 AdminActivity }o..|| UserDeletedEvent : 处理入库 / handled into
-
-note as N_LAYERS
-  Layering (per module): controller → service → domain ← infra
-  Package titles are business domains, not Java packages.
-  Kernel: @CreationTimestamp / @UpdateTimestamp; Bean Validation on fields.
-  Persisted string VOs: @Embeddable (ResourceName, Permission, Resource, …).
-  restoreOAuthClient: OAuthClient only (non-JPA aggregate).
-  Domain events: 记录 / records named *Event, ids only (no PII); published by
-  application services via ApplicationEventPublisher after the state
-  change; handled by @EventListener handleXxxEvent on the consuming
-  service (audit, federation) in the same transaction; SCIM push uses
-  @ApplicationModuleListener after commit. SCIM types stay in com.iam.scim.
-  Preferred Terms: docs/Glossary.md
-end note
 
 @enduml

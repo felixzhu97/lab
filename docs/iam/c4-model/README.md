@@ -4,7 +4,7 @@
 视觉分轨，勿混用：
 
 - 结构 C4 — C1–C3、Deployment: [`../../c4-model/style-c4.puml`](../../c4-model/style-c4.puml) 官方 `C4_blue`
-- 领域模型 — `C4-Code-Domain-Model*.puml`: [`../../c4-model/style.puml`](../../c4-model/style.puml) 乌鸦脚 · 五类（聚合根/实体/值对象/领域事件/接口）
+- 领域模型 — `C4-Code-Domain-Model*.puml`: [`../../c4-model/style.puml`](../../c4-model/style.puml) 乌鸦脚 · 五类（聚合根/实体/值对象/抽象类与接口/领域事件）
 - 动态 — `C4-Dynamic-*`: 同上 `style.puml`
 
 规范见全局 [c4-model](~/.cursor/skills/reference/c4-model.md)。

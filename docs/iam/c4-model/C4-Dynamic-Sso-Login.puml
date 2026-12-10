@@ -41,12 +41,4 @@ iam --> app: 16. Access Token (+ ID / Refresh)\nemail/profile claims on access t
 app -> iam: 17. JWKS verify / userinfo (optional)
 app --> user: 18. Application session / Bearer API calls
 
-note right of iam
-  MFA: PASSWORD + anyOf(OTT, WEBAUTHN, TOTP)
-  Demo: demo / demo-password
-  Discovery: /.well-known/openid-configuration
-  Native seeds: ai-ios, chat-ios
-  Custom-scheme redirects allowed (RFC 8252)
-end note
-
 @enduml

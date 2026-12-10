@@ -11,11 +11,11 @@ title 系统对接关系 — IAM
 
 package "探索 IAM\nIAM" {
   package "Core Domain\n核心领域" {
-    class AbstractImmutableEntity as "AbstractImmutableEntity\n不可变实体基类" <<Entity>>
-    class AbstractEntity as "AbstractEntity\n可变聚合基类" <<Entity>>
-    class AbstractEmbeddable as "AbstractEmbeddable\n可嵌入值对象基类" <<Entity>>
-    class AbstractNamedEntity as "AbstractNamedEntity\n具名聚合基类" <<Entity>>
-    class AbstractAuditEvent as "AbstractAuditEvent\n不可变审计聚合基类" <<Entity>>
+    class AbstractImmutableEntity as "AbstractImmutableEntity\n不可变实体基类" <<Abstract>>
+    class AbstractEntity as "AbstractEntity\n可变聚合基类" <<Abstract>>
+    class AbstractEmbeddable as "AbstractEmbeddable\n可嵌入值对象基类" <<Abstract>>
+    class AbstractNamedEntity as "AbstractNamedEntity\n具名聚合基类" <<Abstract>>
+    class AbstractAuditEvent as "AbstractAuditEvent\n不可变审计聚合基类" <<Abstract>>
     class DomainStrings as "DomainStrings\n域字符串校验" <<Entity>>
     class ResourceName as "ResourceName\n资源名" <<Entity>>
     class Resource as "Resource\n资源" <<Entity>>

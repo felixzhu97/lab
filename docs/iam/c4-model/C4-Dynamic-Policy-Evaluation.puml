@@ -29,9 +29,4 @@ engine --> api: 15. AccessDecision
 api -> db: 16. AccessEvaluatedEvent → DataAccessLog\n(AdminActivityRecorder, same transaction)
 api --> caller: 17. 200 or 403
 
-note right of engine
-  Glossary: Deny > Allow > Implicit Deny
-  ReasonCode on every decision
-end note
-
 @enduml
