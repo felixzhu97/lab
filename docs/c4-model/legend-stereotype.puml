@@ -1,9 +1,9 @@
 ' Crow's foot domain legend — DDD types only; cell fill = header color.
 legend right
   |= Stereotype |= 中文术语 |
-  |<#E0F2E9> Aggregate Root | 聚合根 |
+  |<#EDE7F6> Aggregate Root | 聚合根 |
   |<#E8F5E9> Entity | 实体 |
-  |<#EDE7F6> Value Object | 值对象 |
+  |<#FFFFFF> Value Object | 值对象 |
+  |<#E3F2FD> Abstract / Interface | 抽象类 / 接口 |
   |<#FFF3E0> Domain Event | 领域事件 |
-  |<#E8EAF6> Interface | 接口 |
 endlegend
