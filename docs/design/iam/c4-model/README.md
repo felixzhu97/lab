@@ -40,7 +40,6 @@
 2. `C4-Code-Domain-Model.puml`（统一语言）
 3. [`../dynamics/sequence.md`](../dynamics/sequence.md)
 4. `C4-Deployment.puml`
-5. 目标态见 [`../goals/`](../goals/) · [`Goals.md`](../../Goals.md)
 
 ---
 
