@@ -9,7 +9,7 @@ PlantUML 绘制的 C4 架构模型，描述 AI Chat & Agent Platform 完整架�
 
 - **Structural C4** — C1–C3, Deployment: [`../../../developer/c4-model/style.puml`](../../../developer/c4-model/style.puml) c4model.com / Structurizr default 描边
 - **Domain model** — `C4-Code-Domain-Model.puml`: [`../../../developer/c4-model/style-domain.puml`](../../../developer/c4-model/style-domain.puml) 乌鸦脚 · 五类（聚合根/实体/值对象/抽象类与接口/领域事件）
-- **Dynamics** — `C4-Dynamic-*`: 同上 `style.puml`
+- **Sequences** — [`../dynamics/sequence.md`](../dynamics/sequence.md)
 
 ## 文件
 
@@ -18,12 +18,6 @@ PlantUML 绘制的 C4 架构模型，描述 AI Chat & Agent Platform 完整架�
 - `C3-Component.puml` — C3: **单图**：Web + iOS + Backend；Boot 资源服务器、`ScimSecurityConfig`
 - `C4-Code-Domain-Model.puml` — **Code**: 领域模型（Entity 行为 + VO / Repository；按业务域分 package：Domain Kernel、Common、Chat、RAG…）
 - `C4-Deployment.puml` — Deployment: **单图**：本地（IAM :9100 / AI :9000 / Simulator）+ 生产
-- `C4-Dynamic-Document-Upload.puml` — Dynamic: 文档上传 ETL
-- `C4-Dynamic-Rag-Ask.puml` — Dynamic: RAG SSE 问答
-- `C4-Dynamic-Chat-Tools.puml` — Dynamic: Chat 工具 SSE + A2UI 图表
-- `C4-Dynamic-Iam-Native-Sign-In.puml` — Dynamic: AI iOS PKCE → IAM → Bearer `/api/account/me` → Home
-- `C4-Dynamic-Scim-Provisioning.puml` — Dynamic: IAM → `/scim/v2/Users`（`write:ai_scim`）→ Account 生命周期 + 删除擦除
-- `C4-Dynamic-A2A-Message.puml` — Dynamic: A2A Client → Agent Card → `message:send` / `stream` → AgentService → Worker
 
 > **Code vs Deployment**：C4 官方第 4 层是 **Code**（类与关系）。本仓 `C4-Deployment.puml` 是部署视图；领域类型总览见 `C4-Code-Domain-Model.puml`。图中 stereotype 表示约定，**没有**共享 Java `Entity`/`AggregateRoot` 基类。
 
@@ -31,7 +25,7 @@ PlantUML 绘制的 C4 架构模型，描述 AI Chat & Agent Platform 完整架�
 
 - 边界 / 部署拓扑 → Structural C4（Structurizr default / `style.puml`）
 - 统一语言 / 聚合行为与值对象 → Code domain model
-- 运行时主链路（上传、RAG、Chat 工具）→ `C4-Dynamic-*`
+- 运行时主链路（上传、RAG、Chat 工具）→ [`../dynamics/sequence.md`](../dynamics/sequence.md)。
 
 ---
 
@@ -73,16 +67,6 @@ PlantUML 绘制的 C4 架构模型，描述 AI Chat & Agent Platform 完整架�
 
 ## Dynamic - 运行时序列
 
-- [C4-Dynamic-Document-Upload.puml](C4-Dynamic-Document-Upload.puml) — 文档上传 → 分块 → 嵌入 → H2
-- [C4-Dynamic-Rag-Ask.puml](C4-Dynamic-Rag-Ask.puml) — RAG 提问 → 检索 → SSE 流式回答
-- [C4-Dynamic-Chat-Tools.puml](C4-Dynamic-Chat-Tools.puml) — Chat 工具调用 → SSE → A2UI 图表
-- [C4-Dynamic-Iam-Native-Sign-In.puml](C4-Dynamic-Iam-Native-Sign-In.puml) — AI iOS IAM PKCE 登录 → Bearer me → Home
-- [C4-Dynamic-Scim-Provisioning.puml](C4-Dynamic-Scim-Provisioning.puml) — IAM SCIM 推送 → `write:ai_scim` → 创建 / 替换 / 停用 / 删除并擦除 Account
-- [C4-Dynamic-A2A-Message.puml](C4-Dynamic-A2A-Message.puml) — A2A Agent Card 发现 → IAM Bearer → Task → baseline Agent
-
-[C4-Dynamic-Rag-Ask.puml](C4-Dynamic-Rag-Ask.puml)
-
-[C4-Dynamic-A2A-Message.puml](C4-Dynamic-A2A-Message.puml)
 
 ---
 

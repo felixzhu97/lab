@@ -14,10 +14,6 @@ Chat 架构视图。源为 `.puml`；PNG 可选。术语见 [Glossary](../../Glo
 - `C4-Code-Domain-Model.puml` — Code: 领域模型
 - `C4-Code-Domain-Model-Plan.puml` — Code: 规划差分（少聚合根、简化命名；绿增/红删）
 - `C4-Deployment.puml` — Deployment: 本地开发（IAM :9100 + Chat :9001）
-- `C4-Dynamic-Auth-Login.puml` — Dynamic: 密码 HS JWT **或** IAM Sign in（alt）
-- `C4-Dynamic-Iam-Sign-In.puml` — Dynamic: Chat iOS PKCE → IAM → Bearer `/auth/me`
-- `C4-Dynamic-Post-Create-Feed.puml` — Dynamic: 发帖 → JPA → fan-out → 读帖
-- `C4-Dynamic-Search-FTS.puml` — Dynamic: 搜索（JPA LIKE；文件名历史遗留）
 - `style.puml` — Shared: 结构图规范副本（内联用）
 
 ---
@@ -88,24 +84,16 @@ cd docs/design/chat/c4-model && plantuml -tpng -o png C4-Code-Domain-Model-Plan.
 
 ### Auth Login
 
-[C4-Dynamic-Auth-Login.puml](C4-Dynamic-Auth-Login.puml)
-
 密码路径：`POST /api/v1/auth/login` → HS JWT。IAM 路径：native PKCE → Bearer `GET /auth/me`。
 
 ### IAM Sign In（native）
-[C4-Dynamic-Iam-Sign-In.puml](C4-Dynamic-Iam-Sign-In.puml)
-
 Chat iOS `IamAuthService` → IAM → Bearer `/api/v1/auth/me` → 主 Tab。
 
 ### Post Create → Feed
 
-[C4-Dynamic-Post-Create-Feed.puml](C4-Dynamic-Post-Create-Feed.puml)
-
 发帖写入 `social_posts` → 进程内 fan-out `feed_entries` → 再 `GET` 同帖。
 
 ### Search
-
-[C4-Dynamic-Search-FTS.puml](C4-Dynamic-Search-FTS.puml)
 
 `/api/v1/search`：`UserRepository` / `SocialPostRepository` / `HashtagRepository`（JPA LIKE / 过滤）；无 FTS5 / Elasticsearch。
 

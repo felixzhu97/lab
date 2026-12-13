@@ -10,7 +10,7 @@ PlantUML C4 视图，描述 Three（交互式 Three.js 地球仪）**现行架�
 
 - **Structural C4** — C1–C3、Deployment: [`../../../developer/c4-model/style.puml`](../../../developer/c4-model/style.puml) c4model.com / Structurizr default 描边
 - **Domain model** — `C4-Code-Domain-Model.puml`: [`../../../developer/c4-model/style-domain.puml`](../../../developer/c4-model/style-domain.puml) 乌鸦脚 · 五类（聚合根/实体/值对象/抽象类与接口/领域事件）
-- **Dynamics** — `C4-Dynamic-*`: 同上 `style.puml`
+- **Sequences** — [`../dynamics/sequence.md`](../dynamics/sequence.md)
 
 ## 文件
 
@@ -19,7 +19,6 @@ PlantUML C4 视图，描述 Three（交互式 Three.js 地球仪）**现行架�
 - `C3-Component.puml` — C3: **单图**：UI + geography/route/theme/globe
 - `C4-Code-Domain-Model.puml` — Code: 限界上下文、聚合根与值对象（Glossary Preferred Term）
 - `C4-Deployment.puml` — Deployment: **单图**：本地 `ng serve` + 生产 Vercel
-- `C4-Dynamic-Globe-Bootstrap.puml` — Dynamic: 挂载 → 渲染循环 → dispose
 
 ## C1 - 系统上下文图
 
@@ -44,8 +43,6 @@ PlantUML C4 视图，描述 Three（交互式 Three.js 地球仪）**现行架�
 [C4-Deployment.puml](C4-Deployment.puml)
 
 ## Dynamic - 地球仪引导
-
-[C4-Dynamic-Globe-Bootstrap.puml](C4-Dynamic-Globe-Bootstrap.puml)
 
 ## 技术栈
 

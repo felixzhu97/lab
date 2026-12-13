@@ -5,7 +5,7 @@
 
 - 结构 C4 — C1–C3、Deployment: [`../../../developer/c4-model/style.puml`](../../../developer/c4-model/style.puml) c4model.com / Structurizr default 描边
 - 领域模型 — `C4-Code-Domain-Model*.puml`: [`../../../developer/c4-model/style-domain.puml`](../../../developer/c4-model/style-domain.puml) 乌鸦脚 · 五类（聚合根/实体/值对象/抽象类与接口/领域事件）
-- 动态 — `C4-Dynamic-*`: 同上 `style.puml`
+- 时序 — [`../dynamics/sequence.md`](../dynamics/sequence.md)
 
 规范见全局 [c4-model](~/.cursor/skills/reference/c4-model.md)。
 
@@ -18,11 +18,6 @@
 - `C3-Component.puml` — C3: Console + 后端模块（含 SCIM）；`controller → service → domain ← infra`
 - `C4-Code-Domain-Model.puml` — Code: 领域模型：按限界上下文分组（Kernel / Common / Identity / Policy / STS / Federation / Audit）
 - `C4-Deployment.puml` — Deployment: 本地 H2 + Render Starter（Docker）
-- `C4-Dynamic-Overview.puml` — Dynamic（宏观）: 治理 → 接入 RP → SSO → Bearer → STS → 审计
-- `C4-Dynamic-Sso-Login.puml` — Dynamic: OIDC Authorization Code（机密 + 公共 PKCE）
-- `C4-Dynamic-Native-Pkce-Login.puml` — Dynamic: iOS ASWebAuthenticationSession + PKCE → RP Bearer
-- `C4-Dynamic-Policy-Evaluation.puml` — Dynamic: 临时凭证 + `PolicyEngine`（Deny > Allow > 隐式拒绝）
-- `C4-Dynamic-Scim-Provisioning.puml` — Dynamic: 企业 IdP → IAM `/scim/v2` → 领域事件 → 幂等推送 AI
 
 ---
 
@@ -43,7 +38,7 @@
 
 1. C1 → C2 → C3（结构）
 2. `C4-Code-Domain-Model.puml`（统一语言）
-3. `C4-Dynamic-Overview.puml`，再读其他 `C4-Dynamic-*`
+3. [`../dynamics/sequence.md`](../dynamics/sequence.md)
 4. `C4-Deployment.puml`
 5. 目标态见 [`../goals/`](../goals/) · [`Goals.md`](../../Goals.md)
 

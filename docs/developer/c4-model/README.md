@@ -18,6 +18,7 @@
 - `legend-stereotype.puml` — 聚合根 / 实体 / 值对象 / 抽象类与接口 / 领域事件图例
 - `legend-stereotype-integration.puml` — 同上 + 同/跨上下文连线约定
 - `style.puml` — C1–C3 / 部署：结构 C4 配色
+- `Sequence-Diagram-Plan.md` — 各产品核心流程时序规划
 
 ## 样式
 
@@ -48,7 +49,7 @@
 - `<Scenario>` — PascalCase，多词可用连字符（如 `Rag-Ask`、`Iam-Native-Sign-In`）
 - 一文件一场景 — 关键运行路径单独成图
 
-现有产品动态图均已落在各 `docs/design/{product}/c4-model/dynamics/`。
+现有产品动态图均已落在各 `docs/design/{product}/dynamics/sequence.md`（见 [Sequence-Diagram-Plan.md](./Sequence-Diagram-Plan.md)）。
 
 ## 渲染
 
