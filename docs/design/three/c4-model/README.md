@@ -2,8 +2,6 @@
 
 PlantUML C4 视图，描述 Three（交互式 Three.js 地球仪）**现行架构**。
 
-目标态见 [`../goals/`](../goals/) · [`Goals.md`](../../Goals.md)。
-
 权威源：`.puml`。官方 C4：[c4model.com](https://c4model.com/)。库：[C4-PlantUML](https://github.com/plantuml-stdlib/C4-PlantUML)。
 
 ## 视觉轨道
