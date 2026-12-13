@@ -1,0 +1,45 @@
+@startuml C4-Code-Domain-Model-Integration-Relations
+!include ../../../developer/c4-model/style-domain.puml
+
+hide members
+
+title 系统对接关系 — Lowcode
+
+!include ../../c4-model/legend-stereotype-integration.puml
+
+package "探索 Lowcode\nLowcode" {
+  package "Core Domain\n核心领域" {
+    class Page as "Page\n页面" <<Entity>>
+    class Component as "Component\n组件" <<Entity>>
+    class Theme as "Theme\n主题" <<Entity>>
+    class Template as "Template\n模板" <<Entity>>
+    class DataSource as "DataSource\n数据源" <<Entity>>
+  }
+  package "Integration Config\n对接配置" {
+    class IntegrationConfig as "IntegrationConfig\n对接配置" <<Aggregate Root>>
+  }
+}
+
+package "Web Browser" {
+  class browser_Facade as "Web Browser\n对接门面" <<Aggregate Root>>
+}
+
+package "CDN" {
+  class cdn_Facade as "CDN\n对接门面" <<Aggregate Root>>
+}
+
+package "Vercel" {
+  class vercel_Facade as "Vercel\n对接门面" <<Aggregate Root>>
+}
+
+package "Git Hosting" {
+  class git_Facade as "Git Hosting\n对接门面" <<Aggregate Root>>
+}
+
+IntegrationConfig }o--|| Page : 配置 / configures
+Page }o..|| browser_Facade : 对接 / integrate
+Page }o..|| cdn_Facade : 对接 / integrate
+Page }o..|| vercel_Facade : 对接 / integrate
+Page }o..|| git_Facade : 对接 / integrate
+
+@enduml

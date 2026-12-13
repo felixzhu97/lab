@@ -1,0 +1,41 @@
+@startuml C4-Spatial-Engineering-Target
+!ROUNDED_STYLE=0
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include ../../../../developer/c4-model/style.puml
+LAYOUT_WITH_LEGEND()
+title 容器图（目标）— 空间工程 · 反向生成应用 · 基础设施运维
+
+Person(engineer, "工程师与架构师\nEngineer", "在场景中反向生成应用；管理并观察基础设施")
+Person(designer, "设计师与产品负责人\nDesigner", "在场景中布置限界上下文与用户旅程占位")
+
+System_Boundary(studio_b, "Three · Engineering Studio\n工程工作室（目标）") {
+    Container(se_web, "Engineering Scene App\n工程场景应用", "Angular · Three.js WebGPU", "基础设施 · 领域 · 应用生成三类视图")
+    Container(scene_api, "Scene Projection API\n场景投影接口", "HTTPS · JSON", "接收场景操作；切换视图；对照现行文档")
+    Container(app_gen, "Application Generator\n应用生成器", "TypeScript · Java（目标）", "由场景生成包结构 · 空聚合 · 仓储接口 · OpenAPI 草案 · 测试壳")
+}
+
+System_Boundary(sources_b, "Workspace Sources\n工作区权威来源") {
+    Container(c4_docs, "C4 Docs\nC4 模型文档", "PlantUML · 活文档", "现行容器图与领域图（只读对照）")
+    Container(runtime_topo, "Runtime Topology\n运行拓扑", "Compose · 编排 · 托管清单 · 遥测", "服务 · 端口 · 依赖 · 健康与边界状态")
+    Container(domain_src, "Domain Source\n领域源码", "Java · TypeScript 领域包", "聚合 · 仓储接口 · 限界上下文目录（生成写入处）")
+    Container(proto_src, "Prototype Surfaces\n原型界面", "地球仪 · 低代码画布 · 商品 glTF", "可导入的交互占位；非生产契约")
+}
+
+System_Boundary(ai_assist_b, "Optional AI Assist\n可选智能辅助（目标）") {
+    Container(ai_api, "AI", "Spring AI · MCP", "将自然语言转为场景操作；须遵守统一语言")
+}
+
+Rel(engineer, se_web, "运维基础设施 · 触发反向生成", "HTTPS")
+Rel(designer, se_web, "布置限界上下文与旅程占位", "HTTPS")
+Rel(se_web, scene_api, "提交场景操作", "HTTPS")
+Rel(scene_api, c4_docs, "对照结构约定", "文件 · 构建产物")
+Rel(scene_api, runtime_topo, "读取拓扑与观测数据", "清单 · 遥测 API")
+Rel(scene_api, domain_src, "映射既有包与聚合", "语法树 · 路径约定")
+Rel(scene_api, proto_src, "导入原型占位", "JSON · glTF")
+Rel(scene_api, app_gen, "请求反向生成", "内部调用")
+Rel(app_gen, domain_src, "写出应用骨架", "合并请求分支（目标）")
+Rel(ai_api, scene_api, "场景操作（可选）", "HTTPS")
+
+SHOW_LEGEND()
+
+@enduml

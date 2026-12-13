@@ -1,0 +1,60 @@
+@startuml C4-Code-Domain-Model-Integration-Relations
+!include ../../../developer/c4-model/style-domain.puml
+hide stereotype
+hide circle
+
+hide members
+
+title 系统对接关系 — Chat
+
+!include ../../c4-model/legend-stereotype-integration.puml
+
+package "探索 Chat\nChat" {
+  package "Core Domain\n核心领域" {
+    class AuthTokens as "AuthTokens\n认证令牌对" <<Entity>>
+    class User as "User\n用户" <<Entity>>
+    class UserFollow as "UserFollow\n用户关注" <<Entity>>
+    class Chat as "Chat\n聊天" <<Entity>>
+    class ChatParticipant as "ChatParticipant\n会话参与者" <<Entity>>
+    class SpringDataChatRepository as "SpringDataChatRepository\nSpring Data 聊天仓储" <<Entity>>
+    class SpringDataChatParticipantRepository as "SpringDataChatParticipantRepository\nSpring Data 会话参与者仓储" <<Entity>>
+    class Message as "Message\n消息" <<Entity>>
+  }
+  package "Integration Config\n对接配置" {
+    class IntegrationConfig as "IntegrationConfig\n对接配置" <<Aggregate Root>>
+  }
+}
+
+package "IAM\n探索 IAM" {
+  class explore_iam_Facade as "IAM\n对接门面" <<Aggregate Root>>
+}
+
+package "邮件服务\nEmail Service" {
+  class email_Facade as "邮件服务\n对接门面" <<Aggregate Root>>
+}
+
+package "推送服务\nPush Service" {
+  class push_Facade as "推送服务\n对接门面" <<Aggregate Root>>
+}
+
+package "文件存储\nFile Storage" {
+  class storage_Facade as "文件存储\n对接门面" <<Aggregate Root>>
+}
+
+package "STUN / TURN\nSTUN / TURN" {
+  class webrtc_Facade as "STUN / TURN\n对接门面" <<Aggregate Root>>
+}
+
+package "AI\n探索 AI" {
+  class explore_ai_Facade as "AI\n对接门面" <<Aggregate Root>>
+}
+
+IntegrationConfig }o--|| AuthTokens : 配置 / configures
+AuthTokens }o..|| explore_iam_Facade : 对接 / integrate
+AuthTokens }o..|| email_Facade : 对接 / integrate
+AuthTokens }o..|| push_Facade : 对接 / integrate
+AuthTokens }o..|| storage_Facade : 对接 / integrate
+AuthTokens }o..|| webrtc_Facade : 对接 / integrate
+AuthTokens }o..|| explore_ai_Facade : 对接 / integrate
+
+@enduml

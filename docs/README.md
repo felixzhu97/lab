@@ -1,6 +1,6 @@
 # lab 文档
 
-活文档按产品分册，册内扁平：术语、模型、契约、故事与运维说明并列，不再按职衔分夹。
+活文档按产品分册（置于 `design/`），册内扁平：术语、模型、契约、故事与运维说明并列。工作区横切 C4 与权威源置于 `developer/`。
 
 ## 文风
 
@@ -14,62 +14,42 @@
 领域用语取 DDD 通行译名（聚合根、实体、值对象、领域事件等），不以字面硬译。
 
 凡 PlantUML 图：连线一律正交，禁止曲线。样式入口：
-[`c4-model/style.puml`](c4-model/style.puml)（领域乌鸦脚）与
-[`c4-model/style-c4.puml`](c4-model/style-c4.puml)（结构 C4：官方
-`C4_blue`）。动态图命名 `C4-Dynamic-<Scenario>.puml`，与结构图同目录
-扁平存放，不单立文件夹。
+[`c4-model/style-domain.puml`](developer/c4-model/style-domain.puml)（领域乌鸦脚）与
+[`c4-model/style.puml`](developer/c4-model/style.puml)（结构 C4）。动态图命名
+`C4-Dynamic-<Scenario>.puml`，置于各产品 `c4-model/dynamics/`。
 
 ## 总览
 
-- **工作区总览** — [c4-model/](c4-model/)：外部系统 · 内部系统 · 限界上下文 · 领域模型（现行）
-- **目标 / Goals** — [Goals.md](Goals.md)：目标态索引；细节在各产品 `goals/`
-- **权威源** — [References.md](References.md)：目录 · 概念 · 规范性引用 · 参考文献
-- **产品分册** — `ai` · `chat` · `commerce` · `iam` · `lowcode` · `ml` · `portfolio` · `three`
+- **工作区总览** — [developer/c4-model/](developer/c4-model/)：外部系统 · 内部系统 · 限界上下文 · 领域模型（现行）
+- **产品分册** — [design/](design/)：八个产品分册与目标态（`Goals.md`）
+- **目标 / Goals** — [Goals.md](design/Goals.md)：目标态索引；细节在各产品 `goals/`
+- **权威源** — [References.md](developer/References.md)：目录 · 概念 · 规范性引用 · 参考文献
 
 每个产品分册通常包含：
 
-- [ai](ai/) — [Glossary](ai/Glossary.md) · [References](ai/References.md) · [Guideline](ai/Guideline.md) · [USM](ai/User-Story-Map.md) · [c4-model](ai/c4-model/)
-- [chat](chat/) — [Glossary](chat/Glossary.md) · [References](chat/References.md) · [Guideline](chat/Guideline.md) · [USM](chat/User-Story-Map.md) · [c4-model](chat/c4-model/)
-- [commerce](commerce/) — [Glossary](commerce/Glossary.md) · [References](commerce/References.md) · [USM](commerce/User-Story-Map.md) · [c4-model](commerce/c4-model/)
-- [iam](iam/) — [Glossary](iam/Glossary.md) · [References](iam/References.md) · [Guideline](iam/Guideline.md) · [USM](iam/User-Story-Map.md) · [c4-model](iam/c4-model/) · [goals](iam/goals/)
-- [lowcode](lowcode/) — [Glossary](lowcode/Glossary.md) · [References](lowcode/References.md) · [USM](lowcode/User-Story-Map.md) · [c4-model](lowcode/c4-model/)
-- [ml](ml/) — [Glossary](ml/Glossary.md) · [References](ml/References.md) · [Guideline](ml/Guideline.md) · [USM](ml/User-Story-Map.md) · [c4-model](ml/c4-model/)
-- [portfolio](portfolio/) — [Glossary](portfolio/Glossary.md) · [References](portfolio/References.md) · [USM](portfolio/User-Story-Map.md) · [c4-model](portfolio/c4-model/)
-- [three](three/) — [Glossary](three/Glossary.md) · [References](three/References.md) · [USM](three/User-Story-Map.md) · [c4-model](three/c4-model/) · [goals](three/goals/)
+- [ai](design/ai) — [Glossary](design/ai/Glossary.md) · [References](design/ai/References.md) · [Guideline](design/ai/Guideline.md) · [USM](design/ai/User-Story-Map.md) · [c4-model](design/ai/c4-model)
+- [chat](design/chat) — [Glossary](design/chat/Glossary.md) · [References](design/chat/References.md) · [Guideline](design/chat/Guideline.md) · [USM](design/chat/User-Story-Map.md) · [c4-model](design/chat/c4-model)
+- [commerce](design/commerce) — [Glossary](design/commerce/Glossary.md) · [References](design/commerce/References.md) · [USM](design/commerce/User-Story-Map.md) · [c4-model](design/commerce/c4-model)
+- [iam](design/iam) — [Glossary](design/iam/Glossary.md) · [References](design/iam/References.md) · [Guideline](design/iam/Guideline.md) · [USM](design/iam/User-Story-Map.md) · [c4-model](design/iam/c4-model) · [goals](design/iam/goals)
+- [lowcode](design/lowcode) — [Glossary](design/lowcode/Glossary.md) · [References](design/lowcode/References.md) · [USM](design/lowcode/User-Story-Map.md) · [c4-model](design/lowcode/c4-model)
+- [ml](design/ml) — [Glossary](design/ml/Glossary.md) · [References](design/ml/References.md) · [Guideline](design/ml/Guideline.md) · [USM](design/ml/User-Story-Map.md) · [c4-model](design/ml/c4-model)
+- [portfolio](design/portfolio) — [Glossary](design/portfolio/Glossary.md) · [References](design/portfolio/References.md) · [USM](design/portfolio/User-Story-Map.md) · [c4-model](design/portfolio/c4-model)
+- [three](design/three) — [Glossary](design/three/Glossary.md) · [References](design/three/References.md) · [USM](design/three/User-Story-Map.md) · [c4-model](design/three/c4-model) · [goals](design/three/goals)
 
 ## 目录
 
 ```text
 docs/
 ├── README.md
-├── References.md                 # 工作区横切权威源 + 产品索引
-├── Goals.md                      # 目标态索引（仅）
-├── c4-model/                     # 工作区整体 C4（现行）
-└── {product}/                    # 产品分册（扁平）
-    ├── Glossary.md               # 统一语言
-    ├── References.md             # 完整目录 · 规范性引用 · 参考文献
-    ├── Guideline.md              # 可选
-    ├── User-Story-Map.md
-    ├── c4-model/                 # 产品级现行 C1–C4
-    ├── goals/                    # 可选：产品目标态细节
-    └── api/openapi.yaml          # HTTP 契约
+├── design/                       # 产品分册 + Goals
+│   ├── Goals.md
+│   └── {product}/
+│       ├── Glossary.md
+│       ├── References.md
+│       ├── c4-model/
+│       │   └── dynamics/         # C4-Dynamic-<Scenario>.puml
+│       └── goals/                # 可选目标态
+└── developer/                    # 工作区横切
+    ├── References.md
+    └── c4-model/                 # 全景 · 跨产品领域 · 样式
 ```
-
-## 领域模型
-
-置于 `docs/{product}/c4-model/`。有模型必有关系；有对接必有对接关系。
-
-- `C4-Code-Domain-Model.puml` — 领域模型（双语 · 含字段与行为）
-- `C4-Code-Domain-Model-Relations.puml` — 关系图（双语 · 仅结构）
-- `C4-Code-Domain-Model-Integration.puml` — 系统对接模型（双语 · 完整）
-- `C4-Code-Domain-Model-Integration-Relations.puml` — 对接关系图（双语 · 仅结构）
-
-## 术语
-
-- Bounded Context — 限界上下文
-- Aggregate Root — 聚合根
-- Entity — 实体
-- Value Object — 值对象
-- Domain Event — 领域事件
-- Domain Service — 领域服务
-- Repository — 仓储

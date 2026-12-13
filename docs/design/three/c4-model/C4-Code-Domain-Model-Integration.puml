@@ -1,0 +1,67 @@
+@startuml C4-Code-Domain-Model-Integration
+!include ../../../developer/c4-model/style-domain.puml
+
+title 系统对接 — Three
+
+!include ../../c4-model/legend-stereotype-integration.puml
+
+package "探索 Three\nThree" {
+  package "Core Domain\n核心领域" {
+    class SpherePoint as "SpherePoint\n球面点" <<Entity>> {
+      + 标识 (id)
+    }
+    class GeoCoord as "GeoCoord\n地理坐标" <<Entity>> {
+      + 标识 (id)
+    }
+    class GeographyService as "GeographyService\n地理服务" <<Entity>> {
+      + 标识 (id)
+    }
+    class FlightRoute as "FlightRoute\n飞行航线" <<Entity>> {
+      + 标识 (id)
+    }
+    class RouteService as "RouteService\n航线服务" <<Entity>> {
+      + 标识 (id)
+    }
+    class ThemeId as "ThemeId\n主题标识" <<Entity>> {
+      + 标识 (id)
+    }
+    class RouteColor as "RouteColor\n航线颜色" <<Entity>> {
+      + 标识 (id)
+    }
+    class ThemeAppearance as "ThemeAppearance\n主题外观" <<Entity>> {
+      + 标识 (id)
+    }
+  }
+  package "Integration Config\n对接配置" {
+    class IntegrationConfig as "IntegrationConfig\n对接配置" <<Aggregate Root>> {
+      + 启用 (enabled)
+      + 端点 (endpoint)
+      --
+      + 登记接口() (registerInterface())
+    }
+  }
+}
+
+package "Vercel" {
+  class vercel_Facade as "Vercel\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "Static Assets" {
+  class assets_Facade as "Static Assets\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+IntegrationConfig }o--|| SpherePoint : 配置 / configures
+SpherePoint }o..|| vercel_Facade : 对接 / integrate
+SpherePoint }o..|| assets_Facade : 对接 / integrate
+
+@enduml

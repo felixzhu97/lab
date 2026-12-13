@@ -1,0 +1,51 @@
+@startuml C4-Zero-Trust-Target
+!ROUNDED_STYLE=0
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include ../../../../developer/c4-model/style.puml
+LAYOUT_WITH_LEGEND()
+title 容器图（目标）— 零信任 · IAM
+
+Person(user, "终端用户\nEnd User", "Web · iOS")
+Person(admin, "IAM 管理员\nIAM Administrator", "使用控制台；须完成多因素认证")
+
+System_Boundary(iam_b, "IAM（策略决策点）") {
+    Container(iam, "IAM Application\nIAM 应用", "Spring Boot · Spring Authorization Server", "OIDC · PKCE · 多因素认证 · 受众绑定令牌 · 刷新令牌轮换 · 令牌交换 · 客户端凭证 · 策略引擎")
+    ContainerDb(iam_db, "Metadata Database\n元数据库", "PostgreSQL（落盘加密）", "用户 · 客户端 · 授权 · 审计")
+    Container(kms, "Key Management\n密钥管理", "KMS · 加密密钥库", "签名密钥 · 多密钥 JWKS 轮换")
+}
+
+System_Boundary(public_b, "公网边缘（TLS）") {
+    Container(ai, "AI API（策略执行点）", "Spring Boot 资源服务器 · BFF", "校验 iss · aud=ai · scope")
+    Container(chat, "Chat API（策略执行点）", "Spring Boot 资源服务器 · Socket.IO", "校验 iss · aud=chat · scope；来源白名单")
+}
+
+System_Boundary(private_b, "私网（不对外暴露入口）") {
+    Container(ml, "ML（策略执行点）", "FastAPI · JWT", "校验 iss · aud=ml · scope；出站白名单")
+    ContainerQueue(kafka, "Kafka", "TLS · SASL", "Chat 事件")
+}
+
+System_Ext(siem, "Audit Sink / SIEM\n审计系统", "追加写入；关联追踪与令牌生命周期事件")
+
+Rel(user, iam, "登录（OIDC · PKCE · 多因素认证）", "HTTPS")
+Rel(admin, iam, "治理（会话 · 多因素认证）", "HTTPS")
+Rel(user, ai, "Bearer 或 BFF 会话（aud=ai）", "HTTPS · DPoP（目标）")
+Rel(user, chat, "Bearer（aud=chat）", "HTTPS · WSS")
+
+Rel(ai, iam, "JWKS · 令牌交换", "HTTPS")
+Rel(chat, iam, "JWKS · 令牌交换", "HTTPS")
+Rel(ml, iam, "JWKS", "HTTPS")
+
+Rel(ai, ml, "下游令牌（aud=ml · act=ai）", "TLS · mTLS")
+Rel(chat, ml, "下游令牌（aud=ml · act=chat）", "TLS · mTLS")
+Rel(chat, kafka, "发布 · 消费", "TLS · SASL")
+
+Rel(iam, iam_db, "JDBC", "TLS")
+Rel(iam, kms, "签名 · 轮换密钥")
+Rel(iam, siem, "导出审计", "traceparent")
+Rel(ai, siem, "访问日志", "traceparent")
+Rel(chat, siem, "访问日志", "traceparent")
+Rel(ml, siem, "访问日志", "traceparent")
+
+SHOW_LEGEND()
+
+@enduml
