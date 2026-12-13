@@ -1,18 +1,18 @@
 @startuml C4-Deployment
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
 !include ../../../developer/c4-model/style.puml
 LAYOUT_WITH_LEGEND()
-title 部署图 — Three
+title 部署图 Deployment — Three
 
 Deployment_Node(local, "Developer Machine", "macOS / Linux") {
     Deployment_Node(ng_node, "Angular CLI", "pnpm start") {
-        Container(dev_spa, "Globe App (dev)", "Angular + Three.js", "HMR :4200")
+        Container(dev_spa, "Globe App (dev)（地球应用-开发）", "Angular + Three.js", "HMR :4200")
     }
 }
 
 Deployment_Node(vercel_cloud, "Vercel", "CDN") {
-    Container(prod_spa, "Globe App (prod)", "Static dist/three/browser", "SPA rewrite")
+    Container(prod_spa, "Globe App (prod)（地球应用-生产）", "Static dist/three/browser", "SPA rewrite")
 }
 
 Rel(dev_spa, prod_spa, "pnpm build → deploy", "CI / Vercel")

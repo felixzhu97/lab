@@ -7,7 +7,7 @@ PlantUML 绘制的 C4 架构模型，描述 AI Chat & Agent Platform 完整架�
 ## Visual tracks
 
 
-- **Structural C4** — C1–C3, Deployment: [`../../../developer/c4-model/style.puml`](../../../developer/c4-model/style.puml) 官方 `C4_blue`
+- **Structural C4** — C1–C3, Deployment: [`../../../developer/c4-model/style.puml`](../../../developer/c4-model/style.puml) c4model.com / Structurizr default 描边
 - **Domain model** — `C4-Code-Domain-Model.puml`: [`../../../developer/c4-model/style-domain.puml`](../../../developer/c4-model/style-domain.puml) 乌鸦脚 · 五类（聚合根/实体/值对象/抽象类与接口/领域事件）
 - **Dynamics** — `C4-Dynamic-*`: 同上 `style.puml`
 
@@ -29,7 +29,7 @@ PlantUML 绘制的 C4 架构模型，描述 AI Chat & Agent Platform 完整架�
 
 ### When to open which track
 
-- 边界 / 部署拓扑 → Structural C4（`C4_blue` / `style.puml`）
+- 边界 / 部署拓扑 → Structural C4（Structurizr default / `style.puml`）
 - 统一语言 / 聚合行为与值对象 → Code domain model
 - 运行时主链路（上传、RAG、Chat 工具）→ `C4-Dynamic-*`
 

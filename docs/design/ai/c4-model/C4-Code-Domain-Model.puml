@@ -6,7 +6,7 @@ hide circle
 title 领域模型 — AI
 hide empty members
 
-!include ../../c4-model/legend-stereotype.puml
+!include ../../../developer/c4-model/legend-stereotype.puml
 
 ' ── Domain Kernel ──────────────────────────────────────────
 package "Domain Kernel\n领域内核" as pkg_base {

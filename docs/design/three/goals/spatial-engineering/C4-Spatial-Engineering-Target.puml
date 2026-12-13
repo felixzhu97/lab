@@ -1,5 +1,5 @@
 @startuml C4-Spatial-Engineering-Target
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
 !include ../../../../developer/c4-model/style.puml
 LAYOUT_WITH_LEGEND()

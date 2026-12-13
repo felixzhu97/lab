@@ -1,9 +1,9 @@
-@startuml C1-Context
-!ROUNDED_STYLE=0
+@startuml C1-System-Landscape
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
 !include style.puml
 LAYOUT_TOP_DOWN()
-title 系统上下文 — lab
+title 系统全景（System Landscape）— lab
 
 Person(end_user, "终端用户\nEnd User", "经 Web / 原生客户端使用各产品")
 Person(operator, "运营与管理员\nOperator", "身份、内容、商品与投组运营")

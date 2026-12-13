@@ -1,20 +1,20 @@
 @startuml C4-Deployment-Production
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
 !include ../../../developer/c4-model/style.puml
 
 LAYOUT_WITH_LEGEND()
 
-title 部署图 — Lowcode（生产）
+title 部署图 Deployment — Lowcode（生产）
 
-Person(user, "用户", "通过浏览器使用编辑器")
+Person(user, "User（用户）", "通过浏览器使用编辑器")
 
 Deployment_Node(vercel_edge, "Vercel", "CDN + Serverless") {
-    Container(next_prod, "Next.js App", "next start / Vercel runtime", "Production build; PORT from platform")
+    Container(next_prod, "Next.js App（Next.js 应用）", "next start / Vercel runtime", "Production build; PORT from platform")
 }
 
 Deployment_Node(client, "Client Device") {
-    Container(browser, "Web Browser", "HTTPS", "Loads editor SPA; LocalStorage persistence")
+    Container(browser, "Web Browser（浏览器）", "HTTPS", "Loads editor SPA; LocalStorage persistence")
 }
 
 Rel(user, browser, "使用")

@@ -1,23 +1,23 @@
 @startuml C2-Container
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 ' Theme before C4 includes; do not combine with !NEW_C4_STYLE=1
 
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
 !include ../../../developer/c4-model/style.puml
 
-title 容器图 — FinPulse
+title 容器图 Container Diagram — FinPulse
 
-Person(user, "User", "Investor, advisor, or operator")
+Person(user, "User（用户）", "Investor, advisor, or operator")
 
 System_Boundary(clients, "Clients") {
-    Container(admin, "Admin", "React + Vite + Emotion", "admin — CRM-style ops UI")
-    Container(portal, "Portal", "React + Vite + Emotion", "portal — investor web")
-    Container(mobile, "Mobile", "Expo + RN", "mobile — on-the-go portfolio")
+    Container(admin, "Admin Application（管理后台）", "React + Vite + Emotion", "admin — CRM-style ops UI")
+    Container(portal, "Portal Application（门户应用）", "React + Vite + Emotion", "portal — investor web")
+    Container(mobile, "Mobile Application（移动应用）", "Expo + RN", "mobile — on-the-go portfolio")
 }
 
 System_Boundary(backend, "Backend") {
-    Container(java_api, "Java API", "Spring Boot / Gradle", "Auth + domain CRUD; entry :8801\nSources/portfolio/server")
-    Container(python_api, "Python Analytics", "FastAPI", "Portfolio aggregate, quotes WS,\nrisk, forecast, events :8800\nSources/portfolio/analytics")
+    Container(java_api, "API Application（API 服务）", "Spring Boot / Gradle", "Auth + domain CRUD; entry :8801\nSources/portfolio/server")
+    Container(python_api, "Analytics Application（分析应用）", "FastAPI", "Portfolio aggregate, quotes WS,\nrisk, forecast, events :8800\nSources/portfolio/analytics")
 }
 
 System_Boundary(data, "Data & messaging") {

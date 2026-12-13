@@ -1,0 +1,155 @@
+@startuml C3-Component
+!ROUNDED_STYLE=1
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+!include ../../../developer/c4-model/style.puml
+
+title 组件图 Component Diagram — Commerce
+
+Container_Boundary(admin_container, "管理后台 (Angular 21)") {
+    Component(admin_login_page, "Sign In（登录）", "Angular", "管理员登录")
+    Component(admin_products_page, "Products（商品管理）", "Angular", "商品 CRUD")
+    Component(admin_products_3d_page, "3D Viewer（3D 展示）", "Angular", "Three.js 3D 模型")
+    Component(admin_orders_page, "Orders（订单管理）", "Angular", "订单管理")
+    Component(admin_users_page, "Users（用户管理）", "Angular", "用户列表")
+    Component(admin_crawler_page, "Crawlers（爬虫管理）", "Angular", "爬虫任务")
+    Component(admin_analytics_page, "Analytics（数据分析）", "Angular", "统计图表")
+    Component(admin_meeting_page, "Meetings（视频会议）", "Angular", "WebRTC 会议")
+
+    Component(admin_api_service, "API Client（API 客户端）", "TypeScript", "HTTP 请求")
+    Component(admin_auth_service, "Auth Client（认证客户端）", "TypeScript", "JWT 管理")
+    Component(admin_crawler_service, "Crawler Client（爬虫客户端）", "TypeScript", "爬虫 API")
+    Component(admin_meeting_service, "Meeting Client（会议客户端）", "TypeScript", "WebRTC 信令")
+    Component(admin_translate_service, "Translate Client（翻译客户端）", "TypeScript", "多语言翻译")
+
+    Component(admin_webrtc_manager, "WebRTC Manager（WebRTC 管理器）", "TypeScript", "P2P 连接")
+    Component(admin_chat_manager, "Chat Manager（聊天管理器）", "TypeScript", "实时聊天")
+    Component(admin_echarts_charts, "ECharts Charts（ECharts 图表）", "TypeScript", "数据图表")
+    Component(admin_ag_grid_table, "AG Grid Table（AG Grid 表格）", "TypeScript", "数据表格")
+    Component(admin_auth_interceptor, "Auth Interceptor（认证拦截器）", "HTTP Interceptor", "认证头注入")
+}
+
+Container_Boundary(web_container, "网页应用 (Next.js + React)") {
+    Component(web_home_page, "Home（首页）", "Next.js Page", "横幅、商品展示")
+    Component(web_products_page, "Products（商品列表）", "Next.js Page", "商品列表、搜索")
+    Component(web_product_detail_page, "Product Detail（商品详情）", "Next.js Page", "商品详情、推荐")
+    Component(web_cart_page, "Cart（购物车）", "Next.js Page", "购物车管理")
+    Component(web_checkout_page, "Checkout（结算）", "Next.js Page", "支付、订单确认")
+    Component(web_orders_page, "Orders（订单列表）", "Next.js Page", "订单历史")
+    Component(web_login_page, "Sign In（登录）", "Next.js Page", "用户登录")
+    Component(web_register_page, "Register（注册）", "Next.js Page", "用户注册")
+    Component(web_account_page, "Account（账户）", "Next.js Page", "个人资料")
+
+    Component(web_cart_store, "Cart Store（购物车 Store）", "Zustand", "购物车状态")
+    Component(web_user_store, "User Store（用户 Store）", "Zustand", "认证状态")
+    Component(web_product_store, "Product Store（商品 Store）", "Zustand", "商品缓存")
+
+    Component(web_products_api, "Product API Client（商品 API 客户端）", "TypeScript", "商品接口")
+    Component(web_orders_api, "Order API Client（订单 API 客户端）", "TypeScript", "订单接口")
+    Component(web_users_api, "User API Client（用户 API 客户端）", "TypeScript", "用户接口")
+    Component(web_api_client, "API Client（API 客户端）", "TypeScript", "统一请求")
+
+    Component(web_product_card, "Product Card（商品卡片）", "React", "商品展示")
+    Component(web_ui_components, "UI Component Library（UI 组件库）", "shadcn/ui", "Button、Input 等")
+    Component(web_navbar, "Navbar（导航栏）", "React", "顶部导航")
+    Component(web_hero_section, "Hero Section（横幅区）", "React", "首页横幅")
+    Component(web_footer, "Footer（页脚）", "React", "站点页脚")
+    Component(web_i18n, "i18n（国际化）", "i18next", "多语言")
+}
+
+Container_Boundary(api_container, "API 服务 (Node.js + Express)") {
+    Component(product_controller, "Product API（商品）", "Express", "商品 CRUD")
+    Component(order_controller, "Order API（订单）", "Express", "订单管理")
+    Component(user_controller, "User API（用户）", "Express", "用户认证")
+    Component(cart_controller, "Cart API（购物车）", "Express", "购物车")
+    Component(recommendation_controller, "Recommendation API（推荐）", "Express", "商品推荐")
+
+    Component(product_service, "Product Component（商品组件）", "Node.js", "商品业务逻辑")
+    Component(order_service, "Order Component（订单组件）", "Node.js", "订单逻辑")
+    Component(user_service, "User Component（用户组件）", "Node.js", "认证 JWT")
+    Component(cart_service, "Cart Component（购物车组件）", "Node.js", "购物车逻辑")
+    Component(recommendation_service, "Recommendation Component（推荐组件）", "Node.js", "推荐算法")
+
+    Component(product_repo, "Product Repository（商品仓储）", "Mongoose", "Product 集合")
+    Component(order_repo, "Order Repository（订单仓储）", "Mongoose", "Order 集合")
+    Component(user_repo, "User Repository（用户仓储）", "Mongoose", "User 集合")
+    Component(cart_repo, "Cart Repository（购物车仓储）", "Mongoose", "Cart 集合")
+
+    Component(middleware_auth, "Auth Middleware（认证中间件）", "Express", "JWT 验证")
+    Component(middleware_cors, "CORS Middleware（CORS 中间件）", "Express", "跨域")
+    Component(csv_parser, "CSV Parser（CSV 解析器）", "TypeScript", "批量导入")
+}
+
+Container_Ext(meeting_signal_ext, "会议信令服务", "Socket.IO", "WebRTC 信令")
+ContainerDb_Ext(mongodb, "MongoDB", "主数据库")
+System_Ext(payment_gateway, "支付网关", "支付宝、微信")
+System_Ext(oauth_providers, "OAuth 服务商", "Google、GitHub")
+SystemDb_Ext(data_mining, "数据分析服务", "ML 预测")
+
+' ── Admin → API / 外部 ──
+Rel(admin_login_page, admin_auth_service, "登录认证")
+Rel(admin_products_page, admin_api_service, "获取商品")
+Rel(admin_products_3d_page, admin_api_service, "获取 3D 模型")
+Rel(admin_orders_page, admin_api_service, "获取订单")
+Rel(admin_users_page, admin_api_service, "获取用户")
+Rel(admin_crawler_page, admin_crawler_service, "管理爬虫")
+Rel(admin_analytics_page, admin_echarts_charts, "展示图表")
+Rel(admin_analytics_page, admin_ag_grid_table, "展示表格")
+Rel(admin_analytics_page, admin_api_service, "获取数据")
+Rel(admin_meeting_page, admin_meeting_service, "管理会议")
+Rel(admin_meeting_page, admin_translate_service, "翻译")
+Rel(admin_meeting_service, admin_webrtc_manager, "WebRTC")
+Rel(admin_meeting_service, admin_chat_manager, "聊天")
+Rel(admin_meeting_service, meeting_signal_ext, "Socket.IO")
+Rel(admin_chat_manager, admin_translate_service, "翻译消息")
+Rel(admin_echarts_charts, admin_api_service, "获取数据")
+Rel(admin_ag_grid_table, admin_api_service, "获取数据")
+Rel(admin_api_service, api_container, "REST")
+Rel(admin_auth_service, admin_auth_interceptor, "Token 注入")
+
+' ── Web → API / 外部 ──
+Rel(web_home_page, web_product_store, "获取商品")
+Rel(web_home_page, web_hero_section, "横幅")
+Rel(web_products_page, web_product_store, "搜索筛选")
+Rel(web_product_detail_page, web_product_store, "商品详情")
+Rel(web_product_detail_page, web_products_api, "获取推荐")
+Rel(web_cart_page, web_cart_store, "购物车")
+Rel(web_checkout_page, web_cart_store, "读取购物车")
+Rel(web_orders_page, web_orders_api, "获取订单")
+Rel(web_login_page, web_user_store, "登录")
+Rel(web_login_page, oauth_providers, "OAuth 登录")
+Rel(web_register_page, web_user_store, "注册")
+Rel(web_account_page, web_user_store, "账户信息")
+Rel(web_cart_store, web_api_client, "持久化")
+Rel(web_user_store, web_users_api, "用户操作")
+Rel(web_product_store, web_products_api, "商品操作")
+Rel(web_products_api, web_api_client, "")
+Rel(web_orders_api, web_api_client, "")
+Rel(web_users_api, web_api_client, "")
+Rel(web_api_client, api_container, "REST 调用")
+Rel(web_product_card, web_ui_components, "")
+Rel(web_navbar, web_ui_components, "")
+Rel(web_login_page, web_i18n, "多语言")
+Rel(web_register_page, web_i18n, "")
+
+' ── API 内部 ──
+Rel(product_controller, product_service, "Delegates")
+Rel(order_controller, order_service, "Delegates")
+Rel(user_controller, user_service, "Delegates")
+Rel(cart_controller, cart_service, "Delegates")
+Rel(recommendation_controller, recommendation_service, "Delegates")
+Rel(product_service, product_repo, "Persists")
+Rel(order_service, order_repo, "Persists")
+Rel(user_service, user_repo, "Persists")
+Rel(cart_service, cart_repo, "Persists")
+Rel(product_repo, mongodb, "Reads / writes")
+Rel(order_repo, mongodb, "Reads / writes")
+Rel(user_repo, mongodb, "Reads / writes")
+Rel(cart_repo, mongodb, "Reads / writes")
+Rel(recommendation_service, data_mining, "获取预测")
+Rel(order_service, payment_gateway, "发起支付")
+Rel(user_service, oauth_providers, "第三方登录")
+Rel(product_controller, csv_parser, "解析 CSV")
+Rel(middleware_auth, user_service, "验证用户")
+
+SHOW_LEGEND()
+@enduml

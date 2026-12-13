@@ -1,46 +1,46 @@
 @startuml C3-Component-Frontend
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
 !include ../../../developer/c4-model/style.puml
 
 LAYOUT_WITH_LEGEND()
 
-title 组件图 — Frontend
+title 组件图 Component Diagram — Frontend
 
 Container_Boundary(canvasB, "canvas") {
-    Component(canvas, "Canvas", "React", "主画布")
-    Component(propsPanel, "PropertiesPanel", "React", "属性配置")
-    Component(canvasStore, "canvas.store", "Zustand", "预览、网格、设备")
+    Component(canvas, "Canvas（画布）", "React", "主画布")
+    Component(propsPanel, "PropertiesPanel（属性面板）", "React", "属性配置")
+    Component(canvasStore, "canvas.store（画布状态）", "Zustand", "预览、网格、设备")
 }
 
 Container_Boundary(componentB, "component") {
-    Component(panel, "ComponentPanel", "React", "组件面板")
-    Component(renderer, "ComponentRenderer", "React", "递归渲染")
-    Component(compMgmt, "ComponentManagementService", "TS", "CRUD / 移动")
-    Component(factory, "ComponentFactoryService", "TS", "默认实例")
-    Component(compStore, "component.store", "Zustand", "组件列表与选中")
+    Component(panel, "ComponentPanel（组件面板）", "React", "组件面板")
+    Component(renderer, "ComponentRenderer（组件渲染器）", "React", "递归渲染")
+    Component(compMgmt, "ComponentManagementService（组件管理服务）", "TS", "CRUD / 移动")
+    Component(factory, "ComponentFactoryService（组件工厂服务）", "TS", "默认实例")
+    Component(compStore, "component.store（组件状态）", "Zustand", "组件列表与选中")
 }
 
 Container_Boundary(templateB, "template") {
-    Component(templates, "TemplateGallery", "React", "模板浏览")
-    Component(templateSvc, "TemplateService", "TS", "应用模板")
+    Component(templates, "TemplateGallery（模板画廊）", "React", "模板浏览")
+    Component(templateSvc, "TemplateService（模板服务）", "TS", "应用模板")
 }
 
 Container_Boundary(themeB, "theme") {
-    Component(themeEditor, "ThemeEditor", "React", "主题定制")
-    Component(themeStore, "theme.store", "Zustand", "主题 token")
+    Component(themeEditor, "ThemeEditor（主题编辑器）", "React", "主题定制")
+    Component(themeStore, "theme.store（主题状态）", "Zustand", "主题 token")
 }
 
 Container_Boundary(dataB, "data") {
-    Component(dataPanel, "DataPanel", "React", "数据源管理")
-    Component(dataBinding, "DataBindingService", "TS", "绑定")
-    Component(dataSource, "DataSourceService", "TS", "取数")
+    Component(dataPanel, "DataPanel（数据面板）", "React", "数据源管理")
+    Component(dataBinding, "DataBindingService（数据绑定服务）", "TS", "绑定")
+    Component(dataSource, "DataSourceService（数据源服务）", "TS", "取数")
 }
 
 Container_Boundary(sharedB, "components / hooks / lib") {
-    Component(uiKit, "components/ui", "React", "shadcn primitives")
-    Component(historyStore, "history.store", "Zustand", "历史栈")
-    Component(persistence, "PersistenceManager", "TS", "LocalStorage")
+    Component(uiKit, "components/ui（UI 组件）", "React", "shadcn primitives")
+    Component(historyStore, "history.store（历史状态）", "Zustand", "历史栈")
+    Component(persistence, "PersistenceManager（持久化管理器）", "TS", "LocalStorage")
 }
 
 Rel(canvas, renderer, "渲染节点")

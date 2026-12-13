@@ -3,7 +3,7 @@
 
 title 领域模型 — ML
 
-!include ../../c4-model/legend-stereotype.puml
+!include ../../../developer/c4-model/legend-stereotype.puml
 
 package "Core\n核心" {
   class ModelArtifact as "ModelArtifact\n模型制品" <<Aggregate Root>> {

@@ -4,10 +4,10 @@ FinPulse 单体仓的 PlantUML C4 图。
 
 ## Visual tracks
 
-- **Structural C4** — C1–C3、Deployment: [`../../../developer/c4-model/style.puml`](../../../developer/c4-model/style.puml) 官方 `C4_blue`
+- **Structural C4** — C1–C3、Deployment: [`../../../developer/c4-model/style.puml`](../../../developer/c4-model/style.puml) c4model.com / Structurizr default 描边
 - **Domain + Dynamics** — Code 领域模型、`C4-Dynamic-*`: [`../../../developer/c4-model/style-domain.puml`](../../../developer/c4-model/style-domain.puml) 乌鸦脚 · 五类（聚合根/实体/值对象/抽象类与接口/领域事件）
 
-样式以工作区共用文件为准；领域图用乌鸦脚 `style-domain.puml`（五类 stereotype）；结构图用 `style.puml` 的 `C4_blue`。
+样式以工作区共用文件为准；领域图用乌鸦脚 `style-domain.puml`（五类 stereotype）；结构图用 `style.puml` 的 Structurizr default。
 
 ## 文件
 
@@ -31,7 +31,7 @@ FinPulse 单体仓的 PlantUML C4 图。
 
 ### 何时打开哪条轨道
 
-- 边界 / 部署拓扑 → Structural C4（`C4_blue`）。
+- 边界 / 部署拓扑 → Structural C4（Structurizr default）。
 - 统一语言 / 聚合根 → Code 领域模型。
 - 运行时请求路径（认证、组合聚合、行情）→ `C4-Dynamic-*`。
 

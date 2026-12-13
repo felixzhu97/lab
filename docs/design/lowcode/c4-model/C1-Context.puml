@@ -1,22 +1,22 @@
 @startuml C1-Context
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
 !include ../../../developer/c4-model/style.puml
 
 LAYOUT_WITH_LEGEND()
 
-title 系统上下文 — Lowcode
+title 系统上下文 System Context — Lowcode
 
-Person(developer, "开发者", "拖拽构建页面、配置组件、导出代码")
-Person(designer, "设计师", "定制主题、模板与可复用组件")
-Person(admin, "管理员", "管理组件库与协作策略（规划）")
+Person(developer, "Developer（开发者）", "拖拽构建页面、配置组件、导出代码")
+Person(designer, "Designer（设计师）", "定制主题、模板与可复用组件")
+Person(admin, "Admin（管理员）", "管理组件库与协作策略（规划）")
 
 System(lowcode, "Lowcode", "Next.js 可视化低代码编辑器：画布、组件库、主题、模板、本地持久化与代码导出")
 
-System_Ext(browser, "Web Browser", "运行 SPA 的客户端环境")
+System_Ext(browser, "Web Browser（浏览器）", "运行 SPA 的客户端环境")
 System_Ext(cdn, "CDN", "静态资源分发（生产）")
 System_Ext(vercel, "Vercel", "生产托管 Next.js（推荐）")
-System_Ext(git, "Git Hosting", "源码版本控制；导出代码可推送（规划）")
+System_Ext(git, "Git Hosting（Git 托管）", "源码版本控制；导出代码可推送（规划）")
 
 Rel(developer, lowcode, "构建应用", "HTTPS")
 Rel(designer, lowcode, "设计组件/主题", "HTTPS")

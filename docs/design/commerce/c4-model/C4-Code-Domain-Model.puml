@@ -3,7 +3,7 @@
 
 title 领域模型 — Commerce
 
-!include ../../c4-model/legend-stereotype.puml
+!include ../../../developer/c4-model/legend-stereotype.puml
 
 package "Core\n核心" {
   class Order as "Order\n订单" <<Aggregate Root>> {

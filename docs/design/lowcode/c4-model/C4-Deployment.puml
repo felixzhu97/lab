@@ -1,18 +1,18 @@
 @startuml C4-Deployment
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
 !include ../../../developer/c4-model/style.puml
 
 LAYOUT_WITH_LEGEND()
 
-title 部署图 — Lowcode（本地）
+title 部署图 Deployment — Lowcode（本地）
 
 Deployment_Node(dev_machine, "Developer Machine", "macOS / Linux / Windows") {
     Deployment_Node(node_runtime, "Node.js >= 18", "pnpm") {
-        Container(next_dev, "Next.js Dev Server", "next dev", "Hot reload SPA on :3000")
+        Container(next_dev, "Next.js Dev Server（Next.js 开发服务器）", "next dev", "Hot reload SPA on :3000")
     }
     Deployment_Node(browser, "Browser", "Chrome / Safari / Firefox") {
-        Container(spa_client, "Editor SPA", "React 19", "Canvas + panels + stores")
+        Container(spa_client, "Editor SPA（编辑器 SPA）", "React 19", "Canvas + panels + stores")
     }
 }
 

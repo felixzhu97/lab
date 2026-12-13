@@ -1,13 +1,13 @@
 @startuml
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
 !include ../../../developer/c4-model/style.puml
 LAYOUT_WITH_LEGEND()
-title 部署图 — ML（本地）
+title 部署图 Deployment — ML（本地）
 
 Deployment_Node(dev_machine, "Dev machine", "macOS / Linux") {
   Deployment_Node(py_app, "server (venv, one uvicorn)", "Python 3.12") {
-    Container(app, "ML app", "FastAPI", ":8000; recommendation, vision, rag, image_playground, speech, video")
+    Container(app, "ML app（ML 应用）", "FastAPI", ":8000; recommendation, vision, rag, image_playground, speech, video")
     ContainerDb(qdrant, "Qdrant (embedded)", "Files", "server/rag/data/qdrant; or a remote QDRANT_URL")
   }
   Deployment_Node(ollama_node, "Ollama", ":11434") {
@@ -20,7 +20,7 @@ Deployment_Node(dev_machine, "Dev machine", "macOS / Linux") {
     ContainerDb(fixtures, "Fixtures", "JSONL", "data/finetune/* small eval and training sets")
   }
   Deployment_Node(ui_node, ":web/ (Node 22)", "ng serve :4210") {
-    Container(ui, "Model Test UI", "Angular", "Proxies /ml to :8000")
+    Container(ui, "Model Test UI（模型测试界面）", "Angular", "Proxies /ml to :8000")
   }
 }
 

@@ -1,22 +1,22 @@
 @startuml C4-Deployment
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
 !include ../../../developer/c4-model/style.puml
 
-title 部署图 — AI Platform
+title 部署图 Deployment — AI Platform
 
 Person_Ext(user, "User / Developer", "Browser or iOS Simulator")
 
 ' ── Local / dev ─────────────────────────────────────────────
 Deployment_Node(dev, "Developer workstation", "local/dev") {
     Deployment_Node(browser, "Browser", "Chrome / Safari") {
-        Container(angular_dev, "Web Frontend", "Angular ng serve", ":4200; proxy /api → :9000")
+        Container(angular_dev, "Web Frontend（Web 前端）", "Angular ng serve", ":4200; proxy /api → :9000")
     }
     Deployment_Node(sim, "iOS Simulator", "Xcode") {
-        Container(ios_dev, "AI iOS", "SwiftUI", "PKCE → IAM; Bearer → :9000")
+        Container(ios_dev, "AI iOS（AI iOS 应用）", "SwiftUI", "PKCE → IAM; Bearer → :9000")
     }
     Deployment_Node(jvm, "JVM", "JDK 25 / Gradle") {
-        Container(backend_dev, "AI Platform Backend", "Spring Boot 4.1", ":9000 · IAM JWT RS")
+        Container(backend_dev, "AI Platform Backend（AI 平台后端）", "Spring Boot 4.1", ":9000 · IAM JWT RS")
         Container(iam_dev, "IAM", "Spring Boot", ":9100 · OIDC Provider")
         ContainerDb(h2_dev, "H2 Embedded", "file DB", "./data/ai")
         ContainerDb(vision_models, "Image Analysis Models", "ONNX + tessdata", "models/")
@@ -31,10 +31,10 @@ Deployment_Node(dev, "Developer workstation", "local/dev") {
 ' ── Production (cloud-minimal) ─────────────────────────────
 Deployment_Node(prod, "Production", "Vercel + Render Starter") {
     Deployment_Node(vercel, "Vercel", "CDN + build") {
-        Container(angular_static, "Web Frontend", "Angular static SPA", "HTTPS")
+        Container(angular_static, "Web Frontend（Web 前端）", "Angular static SPA", "HTTPS")
     }
     Deployment_Node(render, "Render Starter", "Docker / JRE 25") {
-        Container(backend_prod, "AI Platform Backend", "Spring Boot prod", ":8080")
+        Container(backend_prod, "AI Platform Backend（AI 平台后端）", "Spring Boot prod", ":8080")
         ContainerDb(h2_prod, "H2 File DB", "ephemeral", "/app/data/ai")
     }
 }

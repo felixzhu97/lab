@@ -6,7 +6,7 @@ hide circle
 
 title 系统对接 — Portfolio
 
-!include ../../c4-model/legend-stereotype-integration.puml
+!include ../../../developer/c4-model/legend-stereotype-integration.puml
 
 package "探索 Portfolio\nPortfolio" {
   package "Core Domain\n核心领域" {

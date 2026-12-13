@@ -1,23 +1,23 @@
 @startuml C4-Deployment
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 ' Theme before C4 includes; do not combine with !NEW_C4_STYLE=1
 
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
 !include ../../../developer/c4-model/style.puml
 
-title 部署图 — FinPulse
+title 部署图 Deployment — FinPulse
 
 Deployment_Node(local, "Local / Dev", "Developer workstation") {
     Deployment_Node(node, "Node 20 + pnpm", "Vite / Expo") {
-        Container(admin_dev, "Admin", "Vite", "admin")
-        Container(portal_dev, "Portal", "Vite", "portal")
-        Container(mobile_dev, "Mobile", "Expo", "mobile")
+        Container(admin_dev, "Admin（管理端）", "Vite", "admin")
+        Container(portal_dev, "Portal（门户）", "Vite", "portal")
+        Container(mobile_dev, "Mobile（移动端）", "Expo", "mobile")
     }
     Deployment_Node(jvm, "JDK 25 + Gradle", "Spring Boot") {
-        Container(java_dev, "Java API", "Spring Boot", ":8801 entry")
+        Container(java_dev, "Java API（Java API）", "Spring Boot", ":8801 entry")
     }
     Deployment_Node(py, "Python 3.10+ venv", "uvicorn") {
-        Container(python_dev, "Python Analytics", "FastAPI", ":8800")
+        Container(python_dev, "Python Analytics（Python 分析）", "FastAPI", ":8800")
     }
     Deployment_Node(docker_local, "Docker Compose", "local deps") {
         ContainerDb(pg_local, "PostgreSQL", "Docker")
@@ -28,18 +28,18 @@ Deployment_Node(local, "Local / Dev", "Developer workstation") {
 
 Deployment_Node(prod, "Production (target)", "Cloud / VPS — configure per env") {
     Deployment_Node(edge, "TLS edge", "CDN / reverse proxy") {
-        Container(web_static, "Admin + Portal static", "HTTPS", "Built Vite assets")
+        Container(web_static, "Admin + Portal static（管理端+门户静态资源）", "HTTPS", "Built Vite assets")
     }
     Deployment_Node(app_tier, "App tier", "containers or VMs") {
-        Container(java_prod, "Java API", "Spring Boot", "Public API")
-        Container(python_prod, "Python Analytics", "FastAPI", "Private network")
+        Container(java_prod, "Java API（Java API）", "Spring Boot", "Public API")
+        Container(python_prod, "Python Analytics（Python 分析）", "FastAPI", "Private network")
     }
     Deployment_Node(data_tier, "Data tier", "managed services") {
         ContainerDb(pg_prod, "PostgreSQL", "Managed")
         ContainerDb(redis_prod, "Redis", "Managed / optional")
         ContainerQueue(kafka_prod, "Kafka", "Managed / optional")
     }
-    Container(mobile_stores, "Mobile binaries", "App Store / Play", "Expo EAS build artifacts")
+    Container(mobile_stores, "Mobile binaries（移动端二进制）", "App Store / Play", "Expo EAS build artifacts")
 }
 
 Rel(admin_dev, java_dev, "HTTP :8801")

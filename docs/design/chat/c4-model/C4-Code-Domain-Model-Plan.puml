@@ -5,7 +5,7 @@ hide circle
 
 title 领域模型 — Chat（规划）
 
-!include ../../c4-model/legend-stereotype.puml
+!include ../../../developer/c4-model/legend-stereotype.puml
 
 abstract class AbstractImmutable as "AbstractImmutable\n不可变基类" <<Abstract>> {
   + 标识 (id): String

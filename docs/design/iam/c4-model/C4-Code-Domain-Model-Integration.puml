@@ -5,7 +5,7 @@ hide circle
 
 title 系统对接 — IAM
 
-!include ../../c4-model/legend-stereotype-integration.puml
+!include ../../../developer/c4-model/legend-stereotype-integration.puml
 
 package "探索 IAM\nIAM" {
   package "Core Domain\n核心领域" {

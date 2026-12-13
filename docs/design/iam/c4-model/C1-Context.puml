@@ -1,17 +1,15 @@
 @startuml C1-Context
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
 !include ../../../developer/c4-model/style.puml
 
-title 系统上下文 — IAM
+title 系统上下文 System Context — IAM
 
-Person(end_user, "End User", "Uses business apps via SSO (web or native)")
-Person(developer, "App Developer", "Registers Relying Parties; integrates OIDC")
-Person(admin, "IAM Administrator", "Manages users, groups, roles, policies, audit")
+Person(end_user, "End User（终端用户）", "Uses business apps via SSO (web or native)")
+Person(developer, "App Developer（应用开发者）", "Registers Relying Parties; integrates OIDC")
+Person(admin, "IAM Administrator（IAM 管理员）", "Manages users, groups, roles, policies, audit")
 
-System_Boundary(explore_iam, "IAM") {
-    System(iam_platform, "IAM Platform", "Identity, Policy, STS, OIDC Provider, Audit (AWS IAM–style)")
-}
+System(iam_platform, "IAM Platform", "Identity, Policy, STS, OIDC Provider, Audit (AWS IAM–style)")
 
 System_Ext(google_idp, "Google IdP", "External OIDC / OAuth federation")
 System_Ext(github_idp, "GitHub IdP", "External OAuth federation")
