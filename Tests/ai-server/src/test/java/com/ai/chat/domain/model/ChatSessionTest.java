@@ -15,7 +15,7 @@ class ChatSessionTest {
   @Test
   @DisplayName("should create session with title")
   void shouldCreateSessionWithTitle() {
-    ChatSession session = ChatSession.createSession("My Chat", "c:client-a");
+    ChatSession session = ChatSession.createSession("My Chat", "c:client-a", null);
 
     assertThat(session.getTitle()).isEqualTo("My Chat");
     assertThat(session.getId()).isNotNull();
@@ -26,7 +26,7 @@ class ChatSessionTest {
   @Test
   @DisplayName("should add user message")
   void shouldAddUserMessage() {
-    ChatSession session = ChatSession.createSession("Test", "c:client-a");
+    ChatSession session = ChatSession.createSession("Test", "c:client-a", null);
 
     ChatMessage message = session.addUserMessage("Hello");
 
@@ -50,7 +50,7 @@ class ChatSessionTest {
   @Test
   @DisplayName("should add assistant message")
   void shouldAddAssistantMessage() {
-    ChatSession session = ChatSession.createSession("Test", "c:client-a");
+    ChatSession session = ChatSession.createSession("Test", "c:client-a", null);
 
     ChatMessage message = session.addAssistantMessage("Hello");
 
@@ -62,7 +62,7 @@ class ChatSessionTest {
   @Test
   @DisplayName("should return the message that opened the conversation")
   void shouldReturnTheMessageThatOpenedTheConversation() {
-    ChatSession session = ChatSession.createSession("Test", "c:client-a");
+    ChatSession session = ChatSession.createSession("Test", "c:client-a", null);
     session.addUserMessage("First");
     session.addAssistantMessage("Response");
     session.addUserMessage("Second");
@@ -73,13 +73,14 @@ class ChatSessionTest {
   @Test
   @DisplayName("should be empty when the user has not written yet")
   void shouldBeEmptyWhenTheUserHasNotWrittenYet() {
-    assertThat(ChatSession.createSession("Test", "c:client-a").findFirstUserMessage()).isEmpty();
+    assertThat(ChatSession.createSession("Test", "c:client-a", null).findFirstUserMessage())
+        .isEmpty();
   }
 
   @Test
   @DisplayName("should return the newest assistant reply")
   void shouldReturnTheNewestAssistantReply() {
-    ChatSession session = ChatSession.createSession("Test", "c:client-a");
+    ChatSession session = ChatSession.createSession("Test", "c:client-a", null);
     session.addUserMessage("Question");
     session.addAssistantMessage("First Response");
     session.addAssistantMessage("Second Response");
@@ -92,14 +93,14 @@ class ChatSessionTest {
   @Test
   @DisplayName("should be empty when the assistant has not replied yet")
   void shouldBeEmptyWhenTheAssistantHasNotRepliedYet() {
-    assertThat(ChatSession.createSession("Test", "c:client-a").findLastAssistantMessage())
+    assertThat(ChatSession.createSession("Test", "c:client-a", null).findLastAssistantMessage())
         .isEmpty();
   }
 
   @Test
   @DisplayName("should return false for session with messages")
   void shouldReturnFalseForSessionWithMessages() {
-    ChatSession session = ChatSession.createSession("Test", "c:client-a");
+    ChatSession session = ChatSession.createSession("Test", "c:client-a", null);
     session.addUserMessage("Hello");
 
     assertThat(session.isEmpty()).isFalse();
@@ -162,7 +163,7 @@ class ChatSessionTest {
   @Test
   @DisplayName("should return unmodifiable list")
   void shouldReturnUnmodifiableList() {
-    ChatSession session = ChatSession.createSession("Test", "c:client-a");
+    ChatSession session = ChatSession.createSession("Test", "c:client-a", null);
     session.addUserMessage("Hello");
 
     assertThatThrownBy(() -> session.getMessages().add(ChatMessage.createUserMessage("New")))
@@ -202,7 +203,7 @@ class ChatSessionTest {
   @Test
   @DisplayName("should rename session with valid title")
   void shouldRenameSessionWithValidTitle() {
-    ChatSession session = ChatSession.createSession("New Chat", "c:client-a");
+    ChatSession session = ChatSession.createSession("New Chat", "c:client-a", null);
 
     session.rename("Kubernetes Guide");
 
@@ -212,7 +213,7 @@ class ChatSessionTest {
   @Test
   @DisplayName("should ignore blank rename")
   void shouldIgnoreBlankRename() {
-    ChatSession session = ChatSession.createSession("New Chat", "c:client-a");
+    ChatSession session = ChatSession.createSession("New Chat", "c:client-a", null);
 
     session.rename("   ");
 
@@ -238,7 +239,7 @@ class ChatSessionTest {
     @Test
     @DisplayName("should not need a generated title when the user named the session")
     void shouldNotNeedAGeneratedTitleWhenTheUserNamedTheSession() {
-      ChatSession session = ChatSession.createSession("Custom", "c:client-a");
+      ChatSession session = ChatSession.createSession("Custom", "c:client-a", null);
       session.addUserMessage("Hi");
       session.addAssistantMessage("Hello");
 

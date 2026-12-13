@@ -73,7 +73,7 @@ ctrl --> ui: 6. 2xx
 | RAG 问答 | `RagController` `/chat/stream` | 已有 `Rag-Ask` | — |
 | 文档上传 | `RagController` upload | 已有 `Document-Upload` | — |
 | A2A | `A2aMessageController` | 已有 `A2A-Message` | — |
-| Pipeline / 自定义 Agent 调用 | `PipelineController` · `AgentController` · `CustomAgentController` | **新增** `C4-Dynamic-Pipeline-Invoke.puml` | P2 |
+| Pipeline / 自定义 Agent 调用 | `PipelineController` · `AgentController` · `AgentProfileController` | **新增** `C4-Dynamic-Pipeline-Invoke.puml` | P2 |
 | MCP 客户端对话 | `McpClientController` + `:shared-mcp` | **新增** `C4-Dynamic-Mcp-Client-Chat.puml` | P2 |
 | 多模态（图/音） | `ImageController` · `AudioController` · `VisionController` | **新增** `C4-Dynamic-Multimodal-Generate.puml`（可合并一图） | P3 |
 

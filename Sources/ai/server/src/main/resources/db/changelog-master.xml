@@ -1,4 +1,5 @@
 <?xml version="1.1" encoding="UTF-8"?>
+<!-- https://docs.liquibase.com/concepts/changelogs/xml-format.html -->
 <databaseChangeLog
   xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -7,11 +8,14 @@
     http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
   "
 >
+  <!-- Cross-database type properties used by the generated + supplement changelogs. -->
   <property name="uuid.type" value="UUID" dbms="h2" />
   <property name="string.type" value="VARCHAR" dbms="h2" />
   <property name="clob.type" value="CLOB" dbms="h2" />
   <property name="date.time.type" value="TIMESTAMP(6)" dbms="h2" />
 
-  <include file="changelogs/0.1.xml" relativeToChangelogFile="true"/>
-  <include file="changelogs/n3-owner-id.xml" relativeToChangelogFile="true"/>
+  <!-- 0.1: officially generated from the JPA entities (Hibernate ddl-auto=create). -->
+  <include file="changelog/0.1.xml" relativeToChangelogFile="true"/>
+  <!-- 0.2: hand-written supplement for non-JPA tables (Spring AI + JDBC-managed). -->
+  <include file="changelog/0.2-supplement.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

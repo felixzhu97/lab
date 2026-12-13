@@ -2,7 +2,7 @@ package com.ai.automation.domain.model;
 
 import com.ai.common.domain.model.AbstractToggleableNamedOwnerEntity;
 import com.ai.common.domain.model.DomainStrings;
-import com.ai.pipeline.domain.model.PipelineTemplateId;
+import com.ai.pipeline.domain.model.PipelineTemplateRevisionId;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -45,13 +45,13 @@ public class AutomationSchedule extends AbstractToggleableNamedOwnerEntity<Sched
   @Column(nullable = false, length = 40, updatable = false)
   private AutomationActionType actionType;
 
-  /** References a PipelineTemplate by id only; the template is a separate aggregate. */
+  /** Pins a published pipeline template revision; draft edits must not drift schedule meaning. */
   @NotNull
   @Embedded
   @AttributeOverride(
       name = "value",
-      column = @Column(name = "pipeline_template_id", nullable = false))
-  private PipelineTemplateId pipelineTemplateId;
+      column = @Column(name = "pipeline_template_revision_id", nullable = false))
+  private PipelineTemplateRevisionId pipelineTemplateRevisionId;
 
   @NotBlank
   @Size(max = 320)
@@ -72,14 +72,14 @@ public class AutomationSchedule extends AbstractToggleableNamedOwnerEntity<Sched
       String ownerId,
       String name,
       ScheduleTiming timing,
-      String pipelineTemplateId,
+      String pipelineTemplateRevisionId,
       String recipientEmail,
       String brief,
       Instant nextRunAt) {
     super(ScheduleId.generateId(), ownerId, name);
     this.timing = Objects.requireNonNull(timing, "timing");
     this.actionType = AutomationActionType.RUN_PIPELINE_TEMPLATE;
-    this.pipelineTemplateId = requireTemplateId(pipelineTemplateId);
+    this.pipelineTemplateRevisionId = requireTemplateRevisionId(pipelineTemplateRevisionId);
     this.recipientEmail = requireEmail(recipientEmail);
     this.brief = requireBrief(brief);
     this.nextRunAt = Objects.requireNonNull(nextRunAt, "nextRunAt");
@@ -91,7 +91,7 @@ public class AutomationSchedule extends AbstractToggleableNamedOwnerEntity<Sched
       String name,
       String cronExpression,
       String timezone,
-      String pipelineTemplateId,
+      String pipelineTemplateRevisionId,
       String recipientEmail,
       String brief,
       Instant now) {
@@ -100,7 +100,7 @@ public class AutomationSchedule extends AbstractToggleableNamedOwnerEntity<Sched
         ownerId,
         name,
         timing,
-        pipelineTemplateId,
+        pipelineTemplateRevisionId,
         recipientEmail,
         brief,
         timing.calculateNextRunAt(now));
@@ -111,7 +111,7 @@ public class AutomationSchedule extends AbstractToggleableNamedOwnerEntity<Sched
       String ownerId,
       String name,
       String timezone,
-      String pipelineTemplateId,
+      String pipelineTemplateRevisionId,
       String recipientEmail,
       String brief,
       Instant runAt,
@@ -120,7 +120,7 @@ public class AutomationSchedule extends AbstractToggleableNamedOwnerEntity<Sched
         ownerId,
         name,
         ScheduleTiming.createOneOffTiming(timezone),
-        pipelineTemplateId,
+        pipelineTemplateRevisionId,
         recipientEmail,
         brief,
         requireFutureRunAt(runAt, now));
@@ -134,13 +134,13 @@ public class AutomationSchedule extends AbstractToggleableNamedOwnerEntity<Sched
       String name,
       ScheduleTiming timing,
       Instant runAt,
-      String pipelineTemplateId,
+      String pipelineTemplateRevisionId,
       String recipientEmail,
       String brief,
       Instant now) {
     rename(name);
     this.timing = Objects.requireNonNull(timing, "timing");
-    this.pipelineTemplateId = requireTemplateId(pipelineTemplateId);
+    this.pipelineTemplateRevisionId = requireTemplateRevisionId(pipelineTemplateRevisionId);
     this.recipientEmail = requireEmail(recipientEmail);
     this.brief = requireBrief(brief);
     if (timing.isOneOff()) {
@@ -218,9 +218,10 @@ public class AutomationSchedule extends AbstractToggleableNamedOwnerEntity<Sched
     return runAt;
   }
 
-  private static PipelineTemplateId requireTemplateId(String pipelineTemplateId) {
-    return PipelineTemplateId.parseId(
-        DomainStrings.requireNonBlank(pipelineTemplateId, "pipelineTemplateId"));
+  private static PipelineTemplateRevisionId requireTemplateRevisionId(
+      String pipelineTemplateRevisionId) {
+    return PipelineTemplateRevisionId.parseId(
+        DomainStrings.requireNonBlank(pipelineTemplateRevisionId, "pipelineTemplateRevisionId"));
   }
 
   private static String requireEmail(String email) {

@@ -14,11 +14,13 @@ import com.ai.chat.domain.model.ChatMessage;
 import com.ai.chat.domain.model.ChatSession;
 import com.ai.chat.domain.model.ChatSessionId;
 import com.ai.chat.domain.model.ContentHash;
+import com.ai.chat.domain.model.SessionAssembly;
 import com.ai.chat.domain.model.SessionTitle;
 import com.ai.chat.domain.model.WebSource;
 import com.ai.chat.domain.repository.ChatSessionRepository;
 import com.ai.chat.domain.repository.ChatWebSourcesRepository;
 import com.ai.chat.domain.repository.ConversationMemoryRepository;
+import com.ai.chat.domain.repository.SessionAssemblyRepository;
 import com.ai.common.domain.model.OwnerId;
 import com.ai.common.infra.prompt.PromptTemplates;
 import com.ai.common.service.llm.ChatClientProvider;
@@ -51,6 +53,8 @@ class ChatServiceTest {
 
   @Mock private ChatSessionRepository repository;
 
+  @Mock private SessionAssemblyRepository sessionAssemblyRepository;
+
   @Mock private ChatMemory chatMemory;
 
   @Mock private ConversationMemoryRepository conversationMemoryRepository;
@@ -72,6 +76,7 @@ class ChatServiceTest {
         new ChatService(
             chatClientProvider,
             repository,
+            sessionAssemblyRepository,
             retryTemplate,
             chatMemory,
             conversationMemoryRepository,
@@ -90,11 +95,51 @@ class ChatServiceTest {
   @DisplayName("should create and save session with title and client")
   void shouldCreateAndSaveSessionWhenTitleAndClientProvided() {
 
-    ChatSession result = useCase.createSession("My Chat", CLIENT_A);
+    ChatSession result = useCase.createSession("My Chat", CLIENT_A, null, null);
 
     assertThat(result.getTitle()).isEqualTo("My Chat");
     assertThat(result.getOwnerIdValue()).isEqualTo(CLIENT_A);
     verify(repository).save(any(ChatSession.class));
+  }
+
+  @Test
+  @DisplayName("should pin an owner-aware assembly when a session is created from skill revisions")
+  void shouldPinAnOwnerAwareAssemblyWhenASessionIsCreatedFromSkillRevisions() {
+    ArgumentCaptor<SessionAssembly> assembly = ArgumentCaptor.forClass(SessionAssembly.class);
+
+    ChatSession result = useCase.createSession("Pinned", CLIENT_A, null, List.of("rev-1", "rev-2"));
+
+    verify(sessionAssemblyRepository).save(assembly.capture());
+    assertThat(assembly.getValue().getOwnerIdValue()).isEqualTo(CLIENT_A);
+    assertThat(assembly.getValue().getSkillRevisionIds()).containsExactly("rev-1", "rev-2");
+    assertThat(result.getAssemblyId()).isEqualTo(assembly.getValue().getId());
+  }
+
+  @Test
+  @DisplayName("should resolve the skill revision ids pinned by the session assembly")
+  void shouldResolveTheSkillRevisionIdsPinnedByTheSessionAssembly() {
+    SessionAssembly assembly = SessionAssembly.assemble(OWNER_A, List.of("rev-1"), null);
+    ChatSession session = ChatSession.createSession("Pinned", CLIENT_A, assembly.getId());
+    when(repository.findByIdAndOwnerId(session.getId(), OWNER_A)).thenReturn(Optional.of(session));
+    when(sessionAssemblyRepository.findByIdAndOwnerId(assembly.getId(), OWNER_A))
+        .thenReturn(Optional.of(assembly));
+
+    assertThat(useCase.findPinnedSkillRevisionIds(session.getId().toString(), CLIENT_A))
+        .containsExactly("rev-1");
+  }
+
+  @Test
+  @DisplayName("should resolve no pins when the session is missing, unpinned or malformed")
+  void shouldResolveNoPinsWhenTheSessionIsMissingUnpinnedOrMalformed() {
+    ChatSession unpinned = ChatSession.createSession("Plain", CLIENT_A, null);
+    when(repository.findByIdAndOwnerId(unpinned.getId(), OWNER_A))
+        .thenReturn(Optional.of(unpinned));
+
+    assertThat(useCase.findPinnedSkillRevisionIds(unpinned.getId().toString(), CLIENT_A)).isEmpty();
+    assertThat(useCase.findPinnedSkillRevisionIds(ChatSessionId.generateId().toString(), CLIENT_A))
+        .isEmpty();
+    assertThat(useCase.findPinnedSkillRevisionIds("not-a-uuid", CLIENT_A)).isEmpty();
+    assertThat(useCase.findPinnedSkillRevisionIds(null, CLIENT_A)).isEmpty();
   }
 
   @Test
@@ -220,8 +265,8 @@ class ChatServiceTest {
   void shouldReturnSessionsWhenClientHasSessions() {
     List<ChatSession> sessions =
         List.of(
-            ChatSession.createSession("Session 1", CLIENT_A),
-            ChatSession.createSession("Session 2", CLIENT_A));
+            ChatSession.createSession("Session 1", CLIENT_A, null),
+            ChatSession.createSession("Session 2", CLIENT_A, null));
     when(repository.findAllByOwnerIdOrderByLastActivityAtDesc(OWNER_A)).thenReturn(sessions);
 
     List<ChatSession> result = useCase.listSessions(CLIENT_A);

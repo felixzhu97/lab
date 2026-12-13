@@ -57,7 +57,7 @@ public class DueAutomationRunner {
         String answer =
             pipelineGateway.runSavedTemplate(
                 schedule.getOwnerIdValue(),
-                schedule.getPipelineTemplateId().toString(),
+                schedule.getPipelineTemplateRevisionId().toString(),
                 schedule.getBrief(),
                 "en");
         run.markSucceeded(answer, sendResultEmail(schedule, answer));

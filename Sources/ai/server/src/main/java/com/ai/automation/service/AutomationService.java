@@ -11,8 +11,7 @@ import com.ai.automation.domain.repository.AutomationRunRepository;
 import com.ai.automation.domain.repository.AutomationScheduleRepository;
 import com.ai.automation.infra.config.AutomationProperties;
 import com.ai.common.domain.model.OwnerId;
-import com.ai.pipeline.domain.model.PipelineTemplate;
-import com.ai.pipeline.domain.model.PipelineTemplateId;
+import com.ai.pipeline.domain.model.PipelineTemplateRevisionId;
 import com.ai.pipeline.domain.repository.PipelineTemplateRepository;
 import com.lab.errors.DomainException;
 import java.time.Instant;
@@ -57,7 +56,7 @@ public class AutomationService {
       String cronExpression,
       Instant runAt,
       String timezone,
-      String pipelineTemplateId,
+      String pipelineTemplateRevisionId,
       String recipientEmail,
       String brief) {
     if (scheduleRepository.countByOwnerId(OwnerId.parseKey(ownerId))
@@ -66,18 +65,25 @@ public class AutomationService {
           "AUTOMATION_LIMIT_EXCEEDED",
           "Schedule limit reached (" + properties.getMaxSchedulesPerClient() + ")");
     }
-    requireWorkflow(ownerId, pipelineTemplateId);
+    requireWorkflow(ownerId, pipelineTemplateRevisionId);
     Instant now = Instant.now();
     AutomationSchedule schedule =
         scheduleKind == ScheduleKind.ONCE
             ? AutomationSchedule.createOneOffSchedule(
-                ownerId, name, timezone, pipelineTemplateId, recipientEmail, brief, runAt, now)
+                ownerId,
+                name,
+                timezone,
+                pipelineTemplateRevisionId,
+                recipientEmail,
+                brief,
+                runAt,
+                now)
             : AutomationSchedule.createSchedule(
                 ownerId,
                 name,
                 cronExpression,
                 timezone,
-                pipelineTemplateId,
+                pipelineTemplateRevisionId,
                 recipientEmail,
                 brief,
                 now);
@@ -94,16 +100,16 @@ public class AutomationService {
       String cronExpression,
       Instant runAt,
       String timezone,
-      String pipelineTemplateId,
+      String pipelineTemplateRevisionId,
       String recipientEmail,
       String brief) {
     AutomationSchedule schedule = requireOwned(ownerId, scheduleId);
-    requireWorkflow(ownerId, pipelineTemplateId);
+    requireWorkflow(ownerId, pipelineTemplateRevisionId);
     schedule.update(
         name,
         ScheduleTiming.createTiming(scheduleKind, cronExpression, timezone),
         runAt,
-        pipelineTemplateId,
+        pipelineTemplateRevisionId,
         recipientEmail,
         brief,
         Instant.now());
@@ -140,16 +146,23 @@ public class AutomationService {
                     "Automation schedule not found: " + scheduleId));
   }
 
-  private void requireWorkflow(String ownerId, String pipelineTemplateId) {
+  /** Requires the pinned revision to exist on a pipeline template the owner owns. */
+  private void requireWorkflow(String ownerId, String pipelineTemplateRevisionId) {
+    PipelineTemplateRevisionId revisionId;
+    try {
+      revisionId = PipelineTemplateRevisionId.parseId(pipelineTemplateRevisionId);
+    } catch (IllegalArgumentException invalid) {
+      throw DomainException.createNotFoundError(
+          "PIPELINE_TEMPLATE_REVISION_NOT_FOUND",
+          "Pipeline template revision not found: " + pipelineTemplateRevisionId);
+    }
     pipelineTemplateRepository
-        .findByIdAndOwnerId(
-            PipelineTemplateId.parseId(pipelineTemplateId), OwnerId.parseKey(ownerId))
-        .filter(PipelineTemplate::isRunnable)
+        .findByOwnerIdAndRevisionId(OwnerId.parseKey(ownerId), revisionId)
         .orElseThrow(
             () ->
                 DomainException.createNotFoundError(
-                    "PIPELINE_TEMPLATE_NOT_FOUND",
-                    "Pipeline template not found: " + pipelineTemplateId));
+                    "PIPELINE_TEMPLATE_REVISION_NOT_FOUND",
+                    "Pipeline template revision not found: " + pipelineTemplateRevisionId));
   }
 
   @EventListener

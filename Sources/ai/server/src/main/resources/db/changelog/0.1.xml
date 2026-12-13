@@ -1,0 +1,473 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="felix.zhu" id="1797176698719-1">
+        <createTable tableName="ACCOUNT">
+            <column defaultValueBoolean="true" name="ACTIVE" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="CREATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="UPDATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="VERSION" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_E"/>
+            </column>
+            <column name="PROVIDER" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LINKED_CLIENT_ID" type="VARCHAR(64)"/>
+            <column name="USER_NAME" type="VARCHAR(256)"/>
+            <column name="EMAIL" type="VARCHAR(320)"/>
+            <column name="DISPLAY_NAME" type="VARCHAR(255)"/>
+            <column name="SUBJECT" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-2">
+        <createTable tableName="AGENT_PROFILE">
+            <column defaultValueBoolean="true" name="ENABLED" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="CREATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="UPDATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="VERSION" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_8"/>
+            </column>
+            <column name="AGENT_TYPE" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="c:legacy-orphan" name="OWNER_ID" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NAME" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DESCRIPTION" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SYSTEM_PROMPT" type="CHARACTER LARGE OBJECT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TOOLS" type="CHARACTER LARGE OBJECT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-3">
+        <createTable tableName="AGENT_PROFILE_REVISION">
+            <column name="VERSION" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="CREATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AGENT_PROFILE_ID" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_C"/>
+            </column>
+            <column defaultValue="c:legacy-orphan" name="OWNER_ID" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SYSTEM_PROMPT" type="CHARACTER LARGE OBJECT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TOOLS" type="CHARACTER LARGE OBJECT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-4">
+        <createTable tableName="AI_INVOCATION_EVENT">
+            <column name="COMPLETION_TOKENS" type="INT"/>
+            <column name="PROMPT_TOKENS" type="INT"/>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="CREATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LATENCY_MS" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="OCCURRED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_772"/>
+            </column>
+            <column name="OUTCOME" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CAPABILITY" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DOCUMENT_ID" type="VARCHAR(36)"/>
+            <column name="SESSION_ID" type="VARCHAR(36)"/>
+            <column name="AGENT_TYPE" type="VARCHAR(64)"/>
+            <column name="ERROR_CODE" type="VARCHAR(64)"/>
+            <column name="OPERATION" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PROVIDER" type="VARCHAR(64)"/>
+            <column defaultValue="c:legacy-orphan" name="OWNER_ID" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="MODEL" type="VARCHAR(128)"/>
+            <column name="TOOL_NAME" type="VARCHAR(128)"/>
+            <column name="ERROR_MESSAGE" type="VARCHAR(512)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-5">
+        <createTable tableName="AUTOMATION_RUN">
+            <column defaultValueComputed="LOCALTIMESTAMP" name="CREATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FINISHED_AT" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="STARTED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_D"/>
+            </column>
+            <column name="SCHEDULE_ID" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="c:legacy-orphan" name="OWNER_ID" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ERROR_MESSAGE" type="VARCHAR(1000)"/>
+            <column name="RESULT_EXCERPT" type="CHARACTER LARGE OBJECT"/>
+            <column name="EMAIL_STATUS" type="ENUM('FAILED', 'PENDING', 'SENT', 'SKIPPED')">
+                <constraints nullable="false"/>
+            </column>
+            <column name="STATUS" type="ENUM('FAILED', 'SKIPPED', 'SUCCESS')">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-6">
+        <createTable tableName="AUTOMATION_SCHEDULE">
+            <column defaultValueBoolean="true" name="ENABLED" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="CREATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LAST_RUN_AT" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="NEXT_RUN_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="UPDATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="VERSION" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_D0"/>
+            </column>
+            <column name="PIPELINE_TEMPLATE_REVISION_ID" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TIMEZONE" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CRON_EXPRESSION" type="VARCHAR(80)"/>
+            <column defaultValue="c:legacy-orphan" name="OWNER_ID" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NAME" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="RECIPIENT_EMAIL" type="VARCHAR(320)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="BRIEF" type="CHARACTER LARGE OBJECT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ACTION_TYPE" type="ENUM('RUN_PIPELINE_TEMPLATE')">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SCHEDULE_KIND" type="ENUM('CRON', 'ONCE')">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-7">
+        <createTable tableName="CHAT_SESSION">
+            <column defaultValueComputed="LOCALTIMESTAMP" name="CREATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LAST_ACTIVITY_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="UPDATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="VERSION" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ASSEMBLY_ID" type="UUID"/>
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_B"/>
+            </column>
+            <column defaultValue="c:legacy-orphan" name="OWNER_ID" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TITLE" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-8">
+        <createTable tableName="CHAT_WEB_SOURCE">
+            <column name="CREATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CONVERSATION_ID" type="VARCHAR(36)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_5"/>
+            </column>
+            <column name="CONTENT_HASH" type="VARCHAR(64)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_5"/>
+            </column>
+            <column name="QUERY" type="VARCHAR(512)"/>
+            <column name="SOURCES_JSON" type="CHARACTER LARGE OBJECT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-9">
+        <createTable tableName="PIPELINE_RUN">
+            <column defaultValueComputed="LOCALTIMESTAMP" name="CREATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="UPDATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="VERSION" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_9"/>
+            </column>
+            <column name="STATUS" type="VARCHAR(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PIPELINE_TEMPLATE_REVISION_ID" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="c:legacy-orphan" name="OWNER_ID" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="INPUT_SUMMARY" type="CHARACTER LARGE OBJECT"/>
+            <column name="OUTPUT_SUMMARY" type="CHARACTER LARGE OBJECT"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-10">
+        <createTable tableName="PIPELINE_TEMPLATE">
+            <column defaultValueBoolean="true" name="ENABLED" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="CREATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="UPDATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="VERSION" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_98"/>
+            </column>
+            <column name="BUILTIN_TEMPLATE_ID" type="VARCHAR(64)"/>
+            <column defaultValue="c:legacy-orphan" name="OWNER_ID" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NAME" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TOPIC" type="VARCHAR(200)"/>
+            <column name="DESCRIPTION" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AGENT_TYPES" type="CHARACTER LARGE OBJECT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="BRIEF" type="CHARACTER LARGE OBJECT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-11">
+        <createTable tableName="PIPELINE_TEMPLATE_REVISION">
+            <column name="VERSION" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="CREATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_F"/>
+            </column>
+            <column name="PIPELINE_TEMPLATE_ID" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="BUILTIN_TEMPLATE_ID" type="VARCHAR(64)"/>
+            <column defaultValue="c:legacy-orphan" name="OWNER_ID" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TOPIC" type="VARCHAR(200)"/>
+            <column name="AGENT_TYPES" type="CHARACTER LARGE OBJECT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="BRIEF" type="CHARACTER LARGE OBJECT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-12">
+        <createTable tableName="RAG_DOCUMENT">
+            <column defaultValueNumeric="0" name="CHUNK_COUNT" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="CREATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FILE_SIZE" type="BIGINT"/>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="UPDATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="VERSION" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_6"/>
+            </column>
+            <column defaultValue="c:legacy-orphan" name="OWNER_ID" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FILE_NAME" type="VARCHAR(255)"/>
+            <column name="TITLE" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="STATUS" type="ENUM('FAILED', 'PROCESSING', 'READY')">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-13">
+        <createTable tableName="SESSION_ASSEMBLY">
+            <column defaultValueComputed="LOCALTIMESTAMP" name="CREATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_9A"/>
+            </column>
+            <column name="AGENT_PROFILE_REVISION_ID" type="VARCHAR(64)"/>
+            <column defaultValue="c:legacy-orphan" name="OWNER_ID" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SKILL_REVISION_IDS" type="CHARACTER LARGE OBJECT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-14">
+        <createTable tableName="SKILL">
+            <column defaultValueBoolean="true" name="ENABLED" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="CREATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="UPDATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueNumeric="0" name="VERSION" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_4"/>
+            </column>
+            <column defaultValue="c:legacy-orphan" name="OWNER_ID" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NAME" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DESCRIPTION" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ALLOWED_TOOLS" type="CHARACTER LARGE OBJECT"/>
+            <column name="INSTRUCTIONS" type="CHARACTER LARGE OBJECT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-15">
+        <createTable tableName="SKILL_REVISION">
+            <column name="VERSION" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValueComputed="LOCALTIMESTAMP" name="CREATED_AT" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ID" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="CONSTRAINT_2"/>
+            </column>
+            <column name="SKILL_ID" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="c:legacy-orphan" name="OWNER_ID" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ALLOWED_TOOLS" type="CHARACTER LARGE OBJECT"/>
+            <column name="INSTRUCTIONS" type="CHARACTER LARGE OBJECT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-16">
+        <addUniqueConstraint columnNames="PROVIDER, SUBJECT" constraintName="CONSTRAINT_E4" tableName="ACCOUNT"/>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-17">
+        <addUniqueConstraint columnNames="LINKED_CLIENT_ID" constraintName="UK_ACCOUNT_LINKED_CLIENT_ID" tableName="ACCOUNT"/>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-18">
+        <createIndex associatedWith="" indexName="FKD7T8O58JKP4S8B0J21NPFJ4F4_INDEX_2" tableName="SKILL_REVISION">
+            <column name="SKILL_ID"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-19">
+        <createIndex associatedWith="" indexName="FKDN84UBJKDT98GOBN2HWIFNSJ5_INDEX_F" tableName="PIPELINE_TEMPLATE_REVISION">
+            <column name="PIPELINE_TEMPLATE_ID"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-20">
+        <createIndex associatedWith="" indexName="FKL8QS8JJQ4SM9JDIV68HCI624Q_INDEX_C" tableName="AGENT_PROFILE_REVISION">
+            <column name="AGENT_PROFILE_ID"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-21">
+        <addForeignKeyConstraint baseColumnNames="SKILL_ID" baseTableName="SKILL_REVISION" constraintName="FKD7T8O58JKP4S8B0J21NPFJ4F4" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="SKILL" validate="true"/>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-22">
+        <addForeignKeyConstraint baseColumnNames="PIPELINE_TEMPLATE_ID" baseTableName="PIPELINE_TEMPLATE_REVISION" constraintName="FKDN84UBJKDT98GOBN2HWIFNSJ5" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="PIPELINE_TEMPLATE" validate="true"/>
+    </changeSet>
+    <changeSet author="felix.zhu" id="1797176698719-23">
+        <addForeignKeyConstraint baseColumnNames="AGENT_PROFILE_ID" baseTableName="AGENT_PROFILE_REVISION" constraintName="FKL8QS8JJQ4SM9JDIV68HCI624Q" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ID" referencedTableName="AGENT_PROFILE" validate="true"/>
+    </changeSet>
+</databaseChangeLog>

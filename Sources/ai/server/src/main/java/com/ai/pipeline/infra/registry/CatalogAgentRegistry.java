@@ -4,10 +4,10 @@ import com.ai.common.domain.model.OwnerId;
 import com.ai.common.infra.prompt.ClasspathPromptLoader;
 import com.ai.common.infra.prompt.PromptTemplates;
 import com.ai.pipeline.domain.model.AgentDefinition;
+import com.ai.pipeline.domain.model.AgentProfile;
 import com.ai.pipeline.domain.model.AgentType;
-import com.ai.pipeline.domain.model.CustomAgent;
+import com.ai.pipeline.domain.repository.AgentProfileRepository;
 import com.ai.pipeline.domain.repository.AgentRegistry;
-import com.ai.pipeline.domain.repository.CustomAgentRepository;
 import com.ai.pipeline.service.AgentTemplate;
 import com.ai.pipeline.service.AgentTemplateCatalog;
 import com.lab.errors.DomainException;
@@ -28,7 +28,7 @@ import org.springframework.stereotype.Component;
 public class CatalogAgentRegistry implements AgentRegistry {
 
   private final PromptTemplates promptTemplates;
-  private final CustomAgentRepository customAgentRepository;
+  private final AgentProfileRepository agentProfileRepository;
 
   /** Test helper: fixed in-memory catalog (not a Spring bean). */
   public static AgentRegistry createFixedRegistry(List<AgentDefinition> definitions) {
@@ -86,7 +86,7 @@ public class CatalogAgentRegistry implements AgentRegistry {
     for (AgentDefinition builtin : listBuiltins(language)) {
       byType.put(builtin.getType().getValue(), builtin);
     }
-    for (CustomAgent saved : listLibraryAgents(ownerId)) {
+    for (AgentProfile saved : listLibraryAgents(ownerId)) {
       byType.put(saved.getAgentType(), saved.buildAgentDefinition());
     }
     return List.copyOf(byType.values());
@@ -108,7 +108,7 @@ public class CatalogAgentRegistry implements AgentRegistry {
     return listLibraryAgents(ownerId).stream()
         .filter(saved -> saved.hasAgentType(type))
         .findFirst()
-        .map(CustomAgent::buildAgentDefinition)
+        .map(AgentProfile::buildAgentDefinition)
         .or(
             () ->
                 AgentTemplateCatalog.findByAgentType(type.getValue(), language)
@@ -124,11 +124,11 @@ public class CatalogAgentRegistry implements AgentRegistry {
                     "AGENT_NOT_FOUND", "Unknown agent type: " + type.getValue()));
   }
 
-  private List<CustomAgent> listLibraryAgents(String ownerId) {
+  private List<AgentProfile> listLibraryAgents(String ownerId) {
     if (ownerId == null || ownerId.isBlank()) {
       return List.of();
     }
-    return customAgentRepository.findAllByOwnerIdAndEnabledTrueOrderByNameAsc(
+    return agentProfileRepository.findAllByOwnerIdAndEnabledTrueOrderByNameAsc(
         OwnerId.parseKey(ownerId));
   }
 

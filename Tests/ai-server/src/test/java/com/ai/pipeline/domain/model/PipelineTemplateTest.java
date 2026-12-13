@@ -33,7 +33,8 @@ class PipelineTemplateTest {
     PipelineTemplate template = create(List.of("research"));
 
     assertThatThrownBy(
-            () -> template.update("Daily", null, List.of("Supervisor"), null, "Summarize news"))
+            () ->
+                template.updateDraft("Daily", null, List.of("Supervisor"), null, "Summarize news"))
         .isInstanceOf(IllegalArgumentException.class);
     assertThat(template.getAgentTypes()).containsExactly("research");
   }
@@ -114,6 +115,41 @@ class PipelineTemplateTest {
     String full = "Custom topic\n\n" + BRIEF_PROMPT.trim();
 
     assertThat(template.composeFirstMessage(full)).isEqualTo(full);
+  }
+
+  @Test
+  @DisplayName("should publish an owner-aware revision that later draft edits never touch")
+  void shouldPublishAnOwnerAwareRevisionThatLaterDraftEditsNeverTouch() {
+    PipelineTemplate draft = create(List.of("research", "analyst"));
+
+    PipelineTemplateRevision first = draft.publish();
+    draft.updateDraft("Daily", null, List.of("writer"), "New topic", "Rewrite");
+
+    assertThat(first.getOwnerIdValue()).isEqualTo(OWNER);
+    assertThat(first.getVersion()).isEqualTo(1);
+    assertThat(first.getAgentTypes()).containsExactly("research", "analyst");
+    assertThat(draft.findRevision(first.getId())).containsSame(first);
+    assertThat(draft.findLatestRevision()).containsSame(first);
+  }
+
+  @Test
+  @DisplayName("should build the pipeline and first message from the revision, not the draft")
+  void shouldBuildThePipelineAndFirstMessageFromTheRevisionNotTheDraft() {
+    PipelineTemplate draft =
+        PipelineTemplate.createTemplate(
+            OWNER, "Daily", null, List.of("research", "analyst"), "Old topic", "Old brief", null);
+    PipelineTemplateRevision revision = draft.publish();
+    draft.updateDraft("Daily", null, List.of("writer"), "New topic", "New brief");
+
+    AgentPipeline pipeline = draft.buildLinearPipelineFromRevision(revision);
+    String message =
+        draft.composeFirstMessageFromRevision(revision, PipelineTemplate.GENERIC_BRIEF);
+
+    assertThat(pipeline.resolveExecutionOrder())
+        .extracting(node -> node.getAgentType().getValue())
+        .containsExactly("research", "analyst");
+    assertThat(message).isEqualTo("Old topic\n\nOld brief");
+    assertThat(draft.buildLinearPipeline().getNodes()).hasSize(1);
   }
 
   private static PipelineTemplate create(List<String> agentTypes) {

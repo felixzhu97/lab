@@ -122,7 +122,7 @@ class ChatControllerTest extends AbstractOwnerScopedControllerTest {
     void shouldCreateSessionWithCustomTitle() {
       ChatSession session =
           createTestSession("33333333-3333-3333-3333-333333333333", "Custom Title");
-      when(chatService.createSession("Custom Title", ownerId())).thenReturn(session);
+      when(chatService.createSession("Custom Title", ownerId(), null, null)).thenReturn(session);
 
       assertThat(
               mvc.post()
@@ -140,7 +140,7 @@ class ChatControllerTest extends AbstractOwnerScopedControllerTest {
     @DisplayName("should create session with default title when not provided")
     void shouldCreateSessionWithDefaultTitleWhenNotProvided() {
       ChatSession session = createTestSession("33333333-3333-3333-3333-333333333333", "New Chat");
-      when(chatService.createSession(null, ownerId())).thenReturn(session);
+      when(chatService.createSession(null, ownerId(), null, null)).thenReturn(session);
 
       assertThat(
               mvc.post()
@@ -158,7 +158,7 @@ class ChatControllerTest extends AbstractOwnerScopedControllerTest {
     @DisplayName("should create session with default title when body is null")
     void shouldCreateSessionWithDefaultTitleWhenBodyIsNull() {
       ChatSession session = createTestSession("33333333-3333-3333-3333-333333333333", "New Chat");
-      when(chatService.createSession(null, ownerId())).thenReturn(session);
+      when(chatService.createSession(null, ownerId(), null, null)).thenReturn(session);
 
       assertThat(mvc.post().uri("/api/chat/sessions").contentType(MediaType.APPLICATION_JSON))
           .hasStatusOk();

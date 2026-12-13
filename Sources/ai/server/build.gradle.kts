@@ -121,6 +121,23 @@ tasks.named<Test>("test") {
     }
 }
 
+// Official Liquibase CLI: reverse-engineer the H2 schema (materialized by SchemaExportTest)
+// into a versioned changelog. Run `./scripts/generate-liquibase.sh` to orchestrate both steps.
+tasks.register<JavaExec>("generateLiquibaseChangelog") {
+    description = "Generates db/changelog/0.1.xml from the H2 schema using the official Liquibase CLI."
+    group = "database"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("liquibase.integration.commandline.LiquibaseCommandLine")
+    args(
+        "--url=jdbc:h2:file:./build/schema-db",
+        "--username=sa",
+        "--password=",
+        "generate-changelog",
+        "--changelog-file=src/main/resources/db/changelog/0.1.xml",
+        "--author=felix.zhu",
+    )
+}
+
 tasks.register<Test>("integrationTest") {
     description = "Runs integration-tagged tests (@Tag(\"integration\"))."
     group = "verification"

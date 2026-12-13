@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.ai.common.domain.model.OwnerId;
 import com.ai.skill.domain.model.Skill;
 import com.ai.skill.domain.model.SkillId;
+import com.ai.skill.domain.model.SkillRevision;
+import com.ai.skill.domain.model.SkillRevisionId;
 import com.ai.testsupport.AbstractDataJpaTest;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -97,6 +99,50 @@ class SkillRepositoryTest extends AbstractDataJpaTest {
         .extracting(Skill::getName)
         .containsExactly("Enabled");
     assertThat(repository.findEnabledByOwnerIdAndIds(OWNER, List.of())).isEmpty();
+  }
+
+  @Test
+  @DisplayName("should find the owner's enabled skills by published revision id")
+  void shouldFindTheOwnersEnabledSkillsByPublishedRevisionId() {
+    Skill enabled = save(OWNER, "Enabled", List.of());
+    final SkillRevision enabledRevision = enabled.publish();
+    Skill disabled = save(OWNER, "Disabled", List.of());
+    final SkillRevision disabledRevision = disabled.publish();
+    disabled.disable();
+    Skill foreign = save(OTHER, "Foreign", List.of());
+    final SkillRevision foreignRevision = foreign.publish();
+    repository.save(enabled);
+    repository.save(disabled);
+    repository.save(foreign);
+    flushAndClear();
+
+    List<SkillRevisionId> ids =
+        List.of(enabledRevision.getId(), disabledRevision.getId(), foreignRevision.getId());
+
+    assertThat(repository.findEnabledByOwnerIdAndRevisionIds(OWNER, ids))
+        .extracting(Skill::getName)
+        .containsExactly("Enabled");
+    assertThat(repository.findEnabledByOwnerIdAndRevisionIds(OWNER, List.of())).isEmpty();
+  }
+
+  @Test
+  @DisplayName("should persist the owner on revisions and move or delete them with the owner")
+  void shouldPersistTheOwnerOnRevisionsAndMoveOrDeleteThemWithTheOwner() {
+    Skill skill = save(OWNER, "Moved", List.of());
+    SkillRevision revision = skill.publish();
+    repository.save(skill);
+    flushAndClear();
+    assertThat(em.find(SkillRevision.class, revision.getId()).getOwnerIdValue())
+        .isEqualTo(OWNER.getValue());
+
+    repository.reassignRevisionOwnerId(OWNER, OTHER);
+    flushAndClear();
+    assertThat(em.find(SkillRevision.class, revision.getId()).getOwnerIdValue())
+        .isEqualTo(OTHER.getValue());
+
+    repository.deleteAllRevisionsByOwnerId(OTHER);
+    flushAndClear();
+    assertThat(em.find(SkillRevision.class, revision.getId())).isNull();
   }
 
   private Skill save(OwnerId owner, String name, List<String> allowedTools) {

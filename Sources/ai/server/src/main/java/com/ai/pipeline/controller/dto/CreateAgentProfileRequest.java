@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 
-public record CreateCustomAgentRequest(
+public record CreateAgentProfileRequest(
     @NotBlank @Size(max = 64) String agentType,
     @NotBlank @Size(max = 120) String name,
     @Size(max = 500) String description,

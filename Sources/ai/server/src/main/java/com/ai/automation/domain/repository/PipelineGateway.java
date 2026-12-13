@@ -1,7 +1,11 @@
 package com.ai.automation.domain.repository;
 
-/** Runs a saved pipeline template and returns a plain-text result for email delivery. */
+/** Runs a published pipeline template revision and returns plain text for email delivery. */
 public interface PipelineGateway {
-  /** Runs the owner's saved pipeline template and returns its answer. */
-  String runSavedTemplate(String ownerId, String pipelineTemplateId, String brief, String language);
+  /**
+   * Runs the owner's published pipeline template revision and returns its answer. The run reads the
+   * immutable revision snapshot, never the mutable template draft.
+   */
+  String runSavedTemplate(
+      String ownerId, String pipelineTemplateRevisionId, String brief, String language);
 }

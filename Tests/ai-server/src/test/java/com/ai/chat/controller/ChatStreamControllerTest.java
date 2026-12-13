@@ -4,6 +4,7 @@ import static com.ai.testsupport.MvcStreamTestSupport.STREAM_TIMEOUT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -177,10 +178,10 @@ class ChatStreamControllerTest extends AbstractOwnerScopedControllerTest {
     }
 
     @Test
-    @DisplayName("should attach skill system prompt when skillIds provided")
-    void shouldAttachSkillSystemPromptWhenSkillIdsProvided() {
+    @DisplayName("should attach skill system prompt built from the requested skill revisions")
+    void shouldAttachSkillSystemPromptBuiltFromTheRequestedSkillRevisions() {
       String skillId = "11111111-2222-3333-4444-555555555555";
-      when(skillService.buildSkillsPrompt(ownerId(), List.of(skillId)))
+      when(skillService.buildSkillsPromptFromRevisions(ownerId(), List.of(skillId)))
           .thenReturn(java.util.Optional.of("## Active Skills\n### Brief Style\nBe concise."));
       when(chatService.streamChat(any(), any(TextChatOptions.class), eq(ownerId())))
           .thenReturn(Flux.just("ok"));
@@ -196,7 +197,7 @@ class ChatStreamControllerTest extends AbstractOwnerScopedControllerTest {
                         "provider": "openai",
                         "model": "deepseek-v4-flash",
                         "toolsEnabled": false,
-                        "skillIds": ["%s"]
+                        "skillRevisionIds": ["%s"]
                       }
                       """
                           .formatted(skillId))
@@ -212,6 +213,50 @@ class ChatStreamControllerTest extends AbstractOwnerScopedControllerTest {
                       options.skillSystemPrompt() != null
                           && options.skillSystemPrompt().contains("## Active Skills")
                           && options.skillSystemPrompt().contains("Brief Style")),
+              eq(ownerId()));
+    }
+
+    @Test
+    @DisplayName("should prefer the session assembly pins over the requested skill revisions")
+    void shouldPreferTheSessionAssemblyPinsOverTheRequestedSkillRevisions() {
+      String sessionId = "22222222-2222-2222-2222-222222222222";
+      String pinned = "aaaaaaaa-2222-3333-4444-555555555555";
+      String requested = "bbbbbbbb-2222-3333-4444-555555555555";
+      when(chatService.findPinnedSkillRevisionIds(sessionId, ownerId()))
+          .thenReturn(List.of(pinned));
+      when(skillService.buildSkillsPromptFromRevisions(ownerId(), List.of(pinned)))
+          .thenReturn(java.util.Optional.of("## Active Skills\n### Pinned\nBe exact."));
+      when(chatService.streamChatWithSession(
+              eq(sessionId), eq("Hello"), any(TextChatOptions.class), eq(ownerId())))
+          .thenReturn(Flux.just("ok"));
+
+      assertThat(
+              mvc.post()
+                  .uri("/api/chat/stream")
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(
+                      """
+                      {
+                        "messages": [{"role": "user", "content": "Hello"}],
+                        "sessionId": "%s",
+                        "skillRevisionIds": ["%s"]
+                      }
+                      """
+                          .formatted(sessionId, requested))
+                  .with(AnonymousIdRequestPostProcessor.withClientId(ownerId()))
+                  .exchange(STREAM_TIMEOUT))
+          .hasStatusOk();
+
+      verify(skillService).buildSkillsPromptFromRevisions(ownerId(), List.of(pinned));
+      verify(skillService, never()).buildSkillsPromptFromRevisions(ownerId(), List.of(requested));
+      verify(chatService)
+          .streamChatWithSession(
+              eq(sessionId),
+              eq("Hello"),
+              org.mockito.ArgumentMatchers.argThat(
+                  options ->
+                      options.skillSystemPrompt() != null
+                          && options.skillSystemPrompt().contains("Pinned")),
               eq(ownerId()));
     }
   }

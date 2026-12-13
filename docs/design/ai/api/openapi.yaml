@@ -1,8 +1,684 @@
-openapi: 3.0.3
+openapi: 3.1.0
 info:
-  title: AI API
-  version: 0.0.0
-  description: AI HTTP 契约。路径随实现与 Glossary 扩展。
+  title: AI Runtime Definition API
+  version: 0.2.0-draft
+  description: >
+    Drafts are writable (PUT, PATCH enabled); publish appends an immutable
+    revision (AIP-136); revisions are read-only (AIP-162); references are
+    listed before delete (AIP-156); sessions and schedules pin revisions.
+    Operations per resource follow Form order: list, get, catalog,
+    references, publish, create, update, delete, revisions.
+servers:
+  - url: /api
+tags:
+  - name: skills
+  - name: pipeline-templates
+  - name: agent-profiles
+  - name: chat
+  - name: automations
+paths:
+  /skills:
+    get:
+      operationId: listSkills
+      summary: Lists the owner's skills
+      tags: [skills]
+      responses:
+        '200':
+          description: list
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/SkillResponse' } }
+    post:
+      operationId: createSkill
+      summary: Creates a Skill draft
+      tags: [skills]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateSkillRequest' }
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SkillResponse' }
+  /skills/{skillId}:
+    get:
+      operationId: getSkill
+      summary: Returns one Skill
+      tags: [skills]
+      parameters:
+        - $ref: '#/components/parameters/SkillId'
+      responses:
+        '200':
+          description: the resource
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SkillResponse' }
+    put:
+      operationId: updateSkill
+      summary: Updates the Skill draft; published revisions stay untouched
+      tags: [skills]
+      parameters:
+        - $ref: '#/components/parameters/SkillId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateSkillRequest' }
+      responses:
+        '200':
+          description: updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SkillResponse' }
+    delete:
+      operationId: deleteSkill
+      summary: Deletes a Skill; list references first
+      tags: [skills]
+      parameters:
+        - $ref: '#/components/parameters/SkillId'
+      responses:
+        '204': { description: deleted }
+  /skills/templates:
+    get:
+      operationId: listSkillTemplates
+      summary: Lists the built-in skill templates
+      tags: [skills]
+      responses:
+        '200':
+          description: catalog
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/SkillTemplateResponse' } }
+  /skills/from-template:
+    post:
+      operationId: createSkillFromTemplate
+      summary: Creates a Skill from a built-in template
+      tags: [skills]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateSkillFromTemplateRequest' }
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SkillResponse' }
+  /skills/{skillId}/references:
+    get:
+      operationId: listSkillReferences
+      summary: Lists resources that pin a published revision of the Skill (AIP-156)
+      tags: [skills]
+      parameters:
+        - $ref: '#/components/parameters/SkillId'
+      responses:
+        '200':
+          description: references
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListResourceReferencesResponse' }
+  /skills/{skillId}:publish:
+    post:
+      operationId: publishSkill
+      summary: Publishes the Skill draft as an immutable revision (AIP-136)
+      tags: [skills]
+      parameters:
+        - $ref: '#/components/parameters/SkillId'
+      responses:
+        '200':
+          description: published revision
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SkillRevisionResponse' }
+  /skills/{skillId}/enabled:
+    patch:
+      operationId: setSkillEnabled
+      summary: Turns the Skill on or off
+      tags: [skills]
+      parameters:
+        - $ref: '#/components/parameters/SkillId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SetSkillEnabledRequest' }
+      responses:
+        '200':
+          description: updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SkillResponse' }
+  /skills/{skillId}/revisions:
+    get:
+      operationId: listSkillRevisions
+      summary: Lists published revisions in publish order (AIP-162)
+      tags: [skills]
+      parameters:
+        - $ref: '#/components/parameters/SkillId'
+      responses:
+        '200':
+          description: revisions
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/SkillRevisionResponse' } }
+  /skills/{skillId}/revisions/latest:
+    get:
+      operationId: getLatestSkillRevision
+      summary: Returns the most recently published revision
+      tags: [skills]
+      parameters:
+        - $ref: '#/components/parameters/SkillId'
+      responses:
+        '200':
+          description: latest revision
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SkillRevisionResponse' }
+  /skills/{skillId}/revisions/{revisionId}:
+    get:
+      operationId: getSkillRevision
+      summary: Returns one published revision
+      tags: [skills]
+      parameters:
+        - $ref: '#/components/parameters/SkillId'
+        - $ref: '#/components/parameters/RevisionId'
+      responses:
+        '200':
+          description: revision
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SkillRevisionResponse' }
+  /pipelines/templates:
+    get:
+      operationId: listPipelineTemplates
+      summary: Lists the owner's pipelinetemplates
+      tags: [pipeline-templates]
+      responses:
+        '200':
+          description: list
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/PipelineTemplateResponse' } }
+    post:
+      operationId: createPipelineTemplate
+      summary: Creates a PipelineTemplate draft
+      tags: [pipeline-templates]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreatePipelineTemplateRequest' }
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PipelineTemplateResponse' }
+  /pipelines/templates/{pipelineTemplateId}:
+    get:
+      operationId: getPipelineTemplate
+      summary: Returns one PipelineTemplate
+      tags: [pipeline-templates]
+      parameters:
+        - $ref: '#/components/parameters/PipelineTemplateId'
+      responses:
+        '200':
+          description: the resource
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PipelineTemplateResponse' }
+    put:
+      operationId: updatePipelineTemplate
+      summary: Updates the PipelineTemplate draft; published revisions stay untouched
+      tags: [pipeline-templates]
+      parameters:
+        - $ref: '#/components/parameters/PipelineTemplateId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdatePipelineTemplateRequest' }
+      responses:
+        '200':
+          description: updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PipelineTemplateResponse' }
+    delete:
+      operationId: deletePipelineTemplate
+      summary: Deletes a PipelineTemplate; list references first
+      tags: [pipeline-templates]
+      parameters:
+        - $ref: '#/components/parameters/PipelineTemplateId'
+      responses:
+        '204': { description: deleted }
+  /pipelines/template-definitions:
+    get:
+      operationId: listBuiltinPipelineTemplates
+      summary: Lists the built-in pipeline templates
+      tags: [pipeline-templates]
+      responses:
+        '200':
+          description: catalog
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/BuiltinPipelineTemplateResponse' } }
+  /pipelines/templates/from-template:
+    post:
+      operationId: createPipelineTemplateFromTemplate
+      summary: Creates a PipelineTemplate from a built-in template
+      tags: [pipeline-templates]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreatePipelineTemplateFromDefinitionRequest' }
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PipelineTemplateResponse' }
+  /pipelines/templates/{pipelineTemplateId}/references:
+    get:
+      operationId: listPipelineTemplateReferences
+      summary: Lists resources that pin a published revision of the PipelineTemplate (AIP-156)
+      tags: [pipeline-templates]
+      parameters:
+        - $ref: '#/components/parameters/PipelineTemplateId'
+      responses:
+        '200':
+          description: references
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListResourceReferencesResponse' }
+  /pipelines/templates/{pipelineTemplateId}:publish:
+    post:
+      operationId: publishPipelineTemplate
+      summary: Publishes the PipelineTemplate draft as an immutable revision (AIP-136)
+      tags: [pipeline-templates]
+      parameters:
+        - $ref: '#/components/parameters/PipelineTemplateId'
+      responses:
+        '200':
+          description: published revision
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PipelineTemplateRevisionResponse' }
+  /pipelines/templates/{pipelineTemplateId}/enabled:
+    patch:
+      operationId: setPipelineTemplateEnabled
+      summary: Turns the PipelineTemplate on or off
+      tags: [pipeline-templates]
+      parameters:
+        - $ref: '#/components/parameters/PipelineTemplateId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SetPipelineTemplateEnabledRequest' }
+      responses:
+        '200':
+          description: updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PipelineTemplateResponse' }
+  /pipelines/templates/{pipelineTemplateId}/revisions:
+    get:
+      operationId: listPipelineTemplateRevisions
+      summary: Lists published revisions in publish order (AIP-162)
+      tags: [pipeline-templates]
+      parameters:
+        - $ref: '#/components/parameters/PipelineTemplateId'
+      responses:
+        '200':
+          description: revisions
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/PipelineTemplateRevisionResponse' } }
+  /pipelines/templates/{pipelineTemplateId}/revisions/latest:
+    get:
+      operationId: getLatestPipelineTemplateRevision
+      summary: Returns the most recently published revision
+      tags: [pipeline-templates]
+      parameters:
+        - $ref: '#/components/parameters/PipelineTemplateId'
+      responses:
+        '200':
+          description: latest revision
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PipelineTemplateRevisionResponse' }
+  /pipelines/templates/{pipelineTemplateId}/revisions/{revisionId}:
+    get:
+      operationId: getPipelineTemplateRevision
+      summary: Returns one published revision
+      tags: [pipeline-templates]
+      parameters:
+        - $ref: '#/components/parameters/PipelineTemplateId'
+        - $ref: '#/components/parameters/RevisionId'
+      responses:
+        '200':
+          description: revision
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PipelineTemplateRevisionResponse' }
+  /pipelines/agents:
+    get:
+      operationId: listAgentProfiles
+      summary: Lists the owner's agentprofiles
+      tags: [agent-profiles]
+      responses:
+        '200':
+          description: list
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/AgentProfileResponse' } }
+    post:
+      operationId: createAgentProfile
+      summary: Creates a AgentProfile draft
+      tags: [agent-profiles]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateAgentProfileRequest' }
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AgentProfileResponse' }
+  /pipelines/agents/{agentProfileId}:
+    get:
+      operationId: getAgentProfile
+      summary: Returns one AgentProfile
+      tags: [agent-profiles]
+      parameters:
+        - $ref: '#/components/parameters/AgentProfileId'
+      responses:
+        '200':
+          description: the resource
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AgentProfileResponse' }
+    put:
+      operationId: updateAgentProfile
+      summary: Updates the AgentProfile draft; published revisions stay untouched
+      tags: [agent-profiles]
+      parameters:
+        - $ref: '#/components/parameters/AgentProfileId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateAgentProfileRequest' }
+      responses:
+        '200':
+          description: updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AgentProfileResponse' }
+    delete:
+      operationId: deleteAgentProfile
+      summary: Deletes a AgentProfile; list references first
+      tags: [agent-profiles]
+      parameters:
+        - $ref: '#/components/parameters/AgentProfileId'
+      responses:
+        '204': { description: deleted }
+  /pipelines/agents/{agentProfileId}/references:
+    get:
+      operationId: listAgentProfileReferences
+      summary: Lists resources that pin a published revision of the AgentProfile (AIP-156)
+      tags: [agent-profiles]
+      parameters:
+        - $ref: '#/components/parameters/AgentProfileId'
+      responses:
+        '200':
+          description: references
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListResourceReferencesResponse' }
+  /pipelines/agents/{agentProfileId}:publish:
+    post:
+      operationId: publishAgentProfile
+      summary: Publishes the AgentProfile draft as an immutable revision (AIP-136)
+      tags: [agent-profiles]
+      parameters:
+        - $ref: '#/components/parameters/AgentProfileId'
+      responses:
+        '200':
+          description: published revision
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AgentProfileRevisionResponse' }
+  /pipelines/agents/{agentProfileId}/enabled:
+    patch:
+      operationId: setAgentProfileEnabled
+      summary: Turns the AgentProfile on or off
+      tags: [agent-profiles]
+      parameters:
+        - $ref: '#/components/parameters/AgentProfileId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SetAgentProfileEnabledRequest' }
+      responses:
+        '200':
+          description: updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AgentProfileResponse' }
+  /pipelines/agents/{agentProfileId}/revisions:
+    get:
+      operationId: listAgentProfileRevisions
+      summary: Lists published revisions in publish order (AIP-162)
+      tags: [agent-profiles]
+      parameters:
+        - $ref: '#/components/parameters/AgentProfileId'
+      responses:
+        '200':
+          description: revisions
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/AgentProfileRevisionResponse' } }
+  /pipelines/agents/{agentProfileId}/revisions/latest:
+    get:
+      operationId: getLatestAgentProfileRevision
+      summary: Returns the most recently published revision
+      tags: [agent-profiles]
+      parameters:
+        - $ref: '#/components/parameters/AgentProfileId'
+      responses:
+        '200':
+          description: latest revision
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AgentProfileRevisionResponse' }
+  /pipelines/agents/{agentProfileId}/revisions/{revisionId}:
+    get:
+      operationId: getAgentProfileRevision
+      summary: Returns one published revision
+      tags: [agent-profiles]
+      parameters:
+        - $ref: '#/components/parameters/AgentProfileId'
+        - $ref: '#/components/parameters/RevisionId'
+      responses:
+        '200':
+          description: revision
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AgentProfileRevisionResponse' }
+  /chat/sessions:
+    post:
+      operationId: createChatSession
+      summary: Creates a session; pin an assembly via assemblyId or skillRevisionIds
+      tags: [chat]
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateSessionRequest' }
+      responses:
+        '200':
+          description: Session created (assembly pinned when requested)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionResponse' }
+  /chat/stream:
+    post:
+      operationId: streamChat
+      summary: >
+        Streams a reply. Skill prompts come from the session assembly pins when
+        present, else from skillRevisionIds; never from skill drafts.
+      tags: [chat]
+      responses:
+        '200': { description: text/event-stream }
+  /automations/schedules:
+    post:
+      operationId: createAutomationSchedule
+      summary: >
+        Requires pipelineTemplateRevisionId; the revision must exist on a
+        pipeline template the owner owns.
+      tags: [automations]
+      responses:
+        '200': { description: Schedule created (pins the template revision) }
+        '404': { description: PIPELINE_TEMPLATE_REVISION_NOT_FOUND }
+components:
+  parameters:
+    SkillId:
+      name: skillId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    PipelineTemplateId:
+      name: pipelineTemplateId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    AgentProfileId:
+      name: agentProfileId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    RevisionId:
+      name: revisionId
+      in: path
+      required: true
+      description: Revision id; the literal `latest` is served by the getLatest operation.
+      schema: { type: string, format: uuid }
+  schemas:
+    ResourceReferenceResponse:
+      type: object
+      properties:
+        kind: { type: string, description: sessionAssembly or automationSchedule }
+        id: { type: string }
+    ListResourceReferencesResponse:
+      type: object
+      properties:
+        references:
+          type: array
+          items: { $ref: '#/components/schemas/ResourceReferenceResponse' }
+    SkillResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        instructions: { type: string }
+        allowedTools: { type: array, items: { type: string } }
+        enabled: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    SkillRevisionResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        instructions: { type: string }
+        allowedTools: { type: array, items: { type: string } }
+        createdAt: { type: string, format: date-time }
+    CreateSkillRequest: { type: object }
+    UpdateSkillRequest: { type: object }
+    CreateSkillFromTemplateRequest: { type: object }
+    SetSkillEnabledRequest:
+      type: object
+      properties:
+        enabled: { type: boolean }
+    SkillTemplateResponse: { type: object }
+    PipelineTemplateResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        agentTypes: { type: array, items: { type: string } }
+        topic: { type: string }
+        brief: { type: string }
+        builtinTemplateId: { type: string }
+        enabled: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    PipelineTemplateRevisionResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        agentTypes: { type: array, items: { type: string } }
+        topic: { type: string }
+        brief: { type: string }
+        createdAt: { type: string, format: date-time }
+    CreatePipelineTemplateRequest: { type: object }
+    UpdatePipelineTemplateRequest: { type: object }
+    CreatePipelineTemplateFromDefinitionRequest: { type: object }
+    SetPipelineTemplateEnabledRequest:
+      type: object
+      properties:
+        enabled: { type: boolean }
+    BuiltinPipelineTemplateResponse: { type: object }
+    AgentProfileResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        agentType: { type: string }
+        name: { type: string }
+        description: { type: string }
+        systemPrompt: { type: string }
+        tools: { type: array, items: { type: string } }
+        enabled: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    AgentProfileRevisionResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        systemPrompt: { type: string }
+        tools: { type: array, items: { type: string } }
+        createdAt: { type: string, format: date-time }
+    CreateAgentProfileRequest: { type: object }
+    UpdateAgentProfileRequest: { type: object }
+    SetAgentProfileEnabledRequest:
+      type: object
+      properties:
+        enabled: { type: boolean }
+    CreateSessionRequest:
+      type: object
+      properties:
+        title: { type: string, maxLength: 100 }
+        assemblyId: { type: string }
+        skillRevisionIds: { type: array, items: { type: string }, maxItems: 20 }
+    SessionResponse:
+      type: object
+      properties:
+        sessionId: { type: string }
+        title: { type: string }
+        messageCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        lastActivityAt: { type: string, format: date-time }
 
-servers: []
-paths: {}

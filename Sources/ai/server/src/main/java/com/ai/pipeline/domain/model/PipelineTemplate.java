@@ -3,15 +3,21 @@ package com.ai.pipeline.domain.model;
 import com.ai.common.domain.model.AbstractToggleableDescribedOwnerEntity;
 import com.ai.common.domain.model.DomainStrings;
 import com.ai.common.domain.model.StringListJsonAttributeConverter;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -41,6 +47,11 @@ public class PipelineTemplate extends AbstractToggleableDescribedOwnerEntity<Pip
   @Size(max = 64)
   @Column(length = 64)
   private String builtinTemplateId;
+
+  /** Append-only immutable revisions; the draft fields above are the only mutable surface. */
+  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+  @JoinColumn(name = "pipeline_template_id", nullable = false)
+  private List<PipelineTemplateRevision> revisions = new ArrayList<>();
 
   private PipelineTemplate(
       PipelineTemplateId id,
@@ -78,8 +89,8 @@ public class PipelineTemplate extends AbstractToggleableDescribedOwnerEntity<Pip
         builtinTemplateId);
   }
 
-  /** Replaces the editable fields, normalizing agent types and bumping the update timestamp. */
-  public PipelineTemplate update(
+  /** Replaces the draft fields only; published revisions stay untouched. */
+  public PipelineTemplate updateDraft(
       String name, String description, List<String> agentTypes, String topic, String brief) {
     rename(name);
     updateDescription(description);
@@ -89,13 +100,41 @@ public class PipelineTemplate extends AbstractToggleableDescribedOwnerEntity<Pip
     return this;
   }
 
+  /** Publishes the draft as an immutable revision; a failed publish leaves zero revisions. */
+  public PipelineTemplateRevision publish() {
+    PipelineTemplateRevision revision =
+        PipelineTemplateRevision.fromDraft(
+            ownerId, revisions.size() + 1, agentTypes, topic, brief, builtinTemplateId);
+    revisions.add(revision);
+    return revision;
+  }
+
+  /** Returns the published revisions as a read-only list. */
+  public List<PipelineTemplateRevision> getRevisions() {
+    return Collections.unmodifiableList(revisions);
+  }
+
+  /** Finds one of the template's published revisions by id. */
+  public Optional<PipelineTemplateRevision> findRevision(PipelineTemplateRevisionId revisionId) {
+    return revisions.stream().filter(revision -> revision.getId().equals(revisionId)).findFirst();
+  }
+
+  /** Returns the most recently published revision, or empty when never published. */
+  public Optional<PipelineTemplateRevision> findLatestRevision() {
+    return revisions.stream().max(Comparator.comparingInt(PipelineTemplateRevision::getVersion));
+  }
+
   /** Tells whether the template can be run, by hand or by a schedule. */
   public boolean isRunnable() {
     return isEnabled() && !agentTypes.isEmpty();
   }
 
-  /** Builds a pipeline that runs the template's agents one after another. */
+  /** Builds a pipeline that runs the draft's agents one after another; not a runtime path. */
   public AgentPipeline buildLinearPipeline() {
+    return buildLinearPipeline(agentTypes);
+  }
+
+  static AgentPipeline buildLinearPipeline(List<String> agentTypes) {
     List<AgentPipeline.PipelineNode> nodes = new ArrayList<>();
     List<AgentPipeline.PipelineEdge> edges = new ArrayList<>();
     for (int i = 0; i < agentTypes.size(); i++) {
@@ -108,15 +147,26 @@ public class PipelineTemplate extends AbstractToggleableDescribedOwnerEntity<Pip
     return AgentPipeline.createPipeline(nodes, edges);
   }
 
+  /** Builds a pipeline that runs a published revision's agents one after another. */
+  public AgentPipeline buildLinearPipelineFromRevision(PipelineTemplateRevision revision) {
+    return buildLinearPipeline(revision.getAgentTypes());
+  }
+
+  /** Builds the first message of a run from the draft. */
+  public String composeFirstMessage(String scheduleBrief) {
+    return composeFirstMessage(topic, brief, scheduleBrief);
+  }
+
   /**
    * Builds the first message of a run as {@code topic + "\n\n" + brief}, like the pipelines canvas.
    * A blank or generic schedule brief falls back to the template's short topic.
    */
-  public String composeFirstMessage(String scheduleBrief) {
-    String instructions = brief == null ? "" : brief.trim();
+  static String composeFirstMessage(
+      String templateTopic, String templateBrief, String scheduleBrief) {
+    String instructions = templateBrief == null ? "" : templateBrief.trim();
     String topic;
     if (isGenericBrief(scheduleBrief)) {
-      topic = this.topic == null ? "" : this.topic.trim();
+      topic = templateTopic == null ? "" : templateTopic.trim();
     } else {
       topic = scheduleBrief.trim();
     }
@@ -130,6 +180,12 @@ public class PipelineTemplate extends AbstractToggleableDescribedOwnerEntity<Pip
       return instructions;
     }
     return topic + "\n\n" + instructions;
+  }
+
+  /** Builds the first message of a run from a published revision's topic and brief. */
+  public String composeFirstMessageFromRevision(
+      PipelineTemplateRevision revision, String scheduleBrief) {
+    return composeFirstMessage(revision.getTopic(), revision.getBrief(), scheduleBrief);
   }
 
   /** Returns the agent types as a read-only list. */

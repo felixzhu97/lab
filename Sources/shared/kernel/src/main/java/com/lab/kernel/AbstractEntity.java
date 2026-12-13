@@ -7,6 +7,7 @@ import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.UpdateTimestamp;
 
 /**
@@ -19,10 +20,14 @@ public abstract class AbstractEntity<IdT extends AbstractEmbeddable>
     extends AbstractImmutableEntity<IdT> {
 
   @UpdateTimestamp
+  @ColumnDefault("now()")
   @Column(nullable = false)
   protected Instant updatedAt = createdAt;
 
-  @Version protected Long version;
+  @Version
+  @ColumnDefault("0")
+  @Column(nullable = false)
+  protected Long version;
 
   /** Creates a new entity with an assigned id. */
   protected AbstractEntity(IdT id) {

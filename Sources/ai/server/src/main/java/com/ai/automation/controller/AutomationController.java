@@ -68,7 +68,7 @@ public class AutomationController {
                     body.cronExpression(),
                     body.runAt(),
                     body.timezone(),
-                    body.pipelineTemplateId(),
+                    body.pipelineTemplateRevisionId(),
                     body.recipientEmail(),
                     body.brief())));
   }
@@ -89,7 +89,7 @@ public class AutomationController {
             body.cronExpression(),
             body.runAt(),
             body.timezone(),
-            body.pipelineTemplateId(),
+            body.pipelineTemplateRevisionId(),
             body.recipientEmail(),
             body.brief()));
   }

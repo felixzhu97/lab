@@ -2,6 +2,7 @@ package com.ai.chat.domain.model;
 
 import com.ai.common.domain.model.AbstractOwnerAwareEntity;
 import com.ai.common.domain.model.OwnerId;
+import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -12,6 +13,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -34,20 +36,33 @@ public class ChatSession extends AbstractOwnerAwareEntity<ChatSessionId> {
   @Column(nullable = false)
   private Instant lastActivityAt;
 
-  private ChatSession(ChatSessionId id, SessionTitle title, Instant createdAt, OwnerId ownerId) {
+  /** Pinned assembly this session runs against; null until the client assembles revisions. */
+  @Embedded
+  @AttributeOverride(name = "value", column = @Column(name = "assembly_id", length = 36))
+  private SessionAssemblyId assemblyId;
+
+  private ChatSession(
+      ChatSessionId id,
+      SessionTitle title,
+      Instant createdAt,
+      OwnerId ownerId,
+      SessionAssemblyId assemblyId) {
     super(id, ownerId);
     this.title = title;
     this.createdAt = createdAt;
     this.lastActivityAt = createdAt;
+    this.assemblyId = assemblyId;
   }
 
-  /** Creates a new chat session for the owner with the title the user typed. */
-  public static ChatSession createSession(String title, String ownerId) {
+  /** Creates a new chat session pinned to the given assembly (nullable for the default flow). */
+  public static ChatSession createSession(
+      String title, String ownerId, SessionAssemblyId assemblyId) {
     return new ChatSession(
         ChatSessionId.generateId(),
         SessionTitle.createTitle(title),
         Instant.now(),
-        OwnerId.parseKey(ownerId));
+        OwnerId.parseKey(ownerId),
+        assemblyId);
   }
 
   /** Starts the owner's default session; it gets a generated title after the first exchange. */
@@ -57,14 +72,20 @@ public class ChatSession extends AbstractOwnerAwareEntity<ChatSessionId> {
 
   /** Starts an untitled session under an id the client chose. */
   public static ChatSession createSessionWithId(ChatSessionId id, String ownerId) {
-    return new ChatSession(id, SessionTitle.DEFAULT, Instant.now(), OwnerId.parseKey(ownerId));
+    return new ChatSession(
+        id, SessionTitle.DEFAULT, Instant.now(), OwnerId.parseKey(ownerId), null);
   }
 
   /** Rebuilds a stored chat session. */
   public static ChatSession restoreSession(
       ChatSessionId id, String title, Instant createdAt, String ownerId) {
     return new ChatSession(
-        id, SessionTitle.createTitle(title), createdAt, OwnerId.parseKey(ownerId));
+        id, SessionTitle.createTitle(title), createdAt, OwnerId.parseKey(ownerId), null);
+  }
+
+  /** Pins the assembly this session runs against. */
+  public void pinAssembly(SessionAssemblyId assemblyId) {
+    this.assemblyId = Objects.requireNonNull(assemblyId, "assemblyId");
   }
 
   /** Returns the title text. */

@@ -10,18 +10,18 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 
-/** Strongly-typed ID for {@link com.ai.pipeline.domain.model.CustomAgent}. */
+/** Strongly-typed ID for an immutable {@link AgentProfileRevision}. */
 @Embeddable
 @Getter
 @EqualsAndHashCode(callSuper = false)
 @NoArgsConstructor(access = AccessLevel.PROTECTED, force = true)
 @AllArgsConstructor(staticName = "createId")
-public final class CustomAgentId extends AbstractEmbeddable {
+public final class AgentProfileRevisionId extends AbstractEmbeddable {
 
   @NonNull private UUID value;
 
   /** Parses an id from its UUID text. */
-  public static CustomAgentId parseId(String text) {
+  public static AgentProfileRevisionId parseId(String text) {
     if (text == null || text.isBlank()) {
       throw new IllegalArgumentException("Id cannot be blank");
     }
@@ -29,7 +29,7 @@ public final class CustomAgentId extends AbstractEmbeddable {
   }
 
   /** Creates a new random id. */
-  public static CustomAgentId generateId() {
+  public static AgentProfileRevisionId generateId() {
     return createId(UUID.randomUUID());
   }
 

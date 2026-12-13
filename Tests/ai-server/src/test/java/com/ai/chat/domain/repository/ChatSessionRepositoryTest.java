@@ -22,7 +22,8 @@ class ChatSessionRepositoryTest extends AbstractDataJpaTest {
   @Test
   @DisplayName("should find the session only for its owner")
   void shouldFindTheSessionOnlyForItsOwner() {
-    ChatSession session = repository.save(ChatSession.createSession("Planning", OWNER.getValue()));
+    ChatSession session =
+        repository.save(ChatSession.createSession("Planning", OWNER.getValue(), null));
     flushAndClear();
 
     ChatSession reloaded = repository.findByIdAndOwnerId(session.getId(), OWNER).orElseThrow();
@@ -82,7 +83,8 @@ class ChatSessionRepositoryTest extends AbstractDataJpaTest {
   @Test
   @DisplayName("should no longer find a deleted session")
   void shouldNoLongerFindADeletedSession() {
-    ChatSession session = repository.save(ChatSession.createSession("Gone", OWNER.getValue()));
+    ChatSession session =
+        repository.save(ChatSession.createSession("Gone", OWNER.getValue(), null));
     flushAndClear();
 
     repository.deleteById(session.getId());
