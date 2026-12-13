@@ -4,8 +4,12 @@ import com.ai.account.domain.event.GuestLinkedToAccountEvent;
 import com.ai.account.domain.event.OwnerErasureRequestedEvent;
 import com.ai.common.domain.model.DomainStrings;
 import com.ai.common.domain.model.OwnerId;
+import com.ai.common.domain.model.ResourceReference;
+import com.ai.common.service.reference.ResourceReferenceQuery;
 import com.ai.skill.domain.model.Skill;
 import com.ai.skill.domain.model.SkillId;
+import com.ai.skill.domain.model.SkillRevision;
+import com.ai.skill.domain.model.SkillRevisionId;
 import com.ai.skill.domain.repository.SkillRepository;
 import com.lab.errors.DomainException;
 import java.util.ArrayList;
@@ -23,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class SkillService {
 
   private final SkillRepository skillRepository;
+  private final ResourceReferenceQuery resourceReferenceQuery;
 
   /** Lists the owner's skills. */
   public List<Skill> listSkills(String ownerId) {
@@ -30,9 +35,36 @@ public class SkillService {
   }
 
   /**
-   * Builds the "Active Skills" system prompt from the owner's enabled skills among {@code
-   * skillIds}; unknown, invalid or disabled ids are ignored.
+   * Builds the "Active Skills" system prompt from the immutable snapshots of the pinned skill
+   * revisions, in the given order. Instructions come from the revisions, never from the drafts;
+   * unknown, invalid or revisions of disabled skills are ignored.
    */
+  public Optional<String> buildSkillsPromptFromRevisions(
+      String ownerId, List<String> skillRevisionIds) {
+    List<SkillRevisionId> ids = parseRevisionIds(skillRevisionIds);
+    if (ids.isEmpty()) {
+      return Optional.empty();
+    }
+    List<Skill> skills =
+        skillRepository.findEnabledByOwnerIdAndRevisionIds(OwnerId.parseKey(ownerId), ids);
+    List<String> sections = new ArrayList<>();
+    for (SkillRevisionId id : ids) {
+      for (Skill skill : skills) {
+        skill
+            .findRevision(id)
+            .ifPresent(revision -> sections.add(skill.buildPromptSection(revision)));
+      }
+    }
+    return Optional.ofNullable(SkillSystemPromptBuilder.buildPromptFromSections(sections));
+  }
+
+  /**
+   * Builds the "Active Skills" system prompt from the owner's enabled skill <em>drafts</em> among
+   * {@code skillIds}; unknown, invalid or disabled ids are ignored.
+   *
+   * @deprecated drafts are mutable; runtime paths use {@link #buildSkillsPromptFromRevisions}
+   */
+  @Deprecated
   public Optional<String> buildSkillsPrompt(String ownerId, List<String> skillIds) {
     List<SkillId> ids = parseSkillIds(skillIds);
     if (ids.isEmpty()) {
@@ -88,7 +120,7 @@ public class SkillService {
       List<String> allowedTools) {
     Skill skill = findOwnedSkill(ownerId, id);
     assertNameAvailable(ownerId, name, skill.getId());
-    skill.update(name, description, instructions, allowedTools);
+    skill.updateDraft(name, description, instructions, allowedTools);
     return skillRepository.save(skill);
   }
 
@@ -103,6 +135,72 @@ public class SkillService {
   public void deleteSkill(String ownerId, String id) {
     findOwnedSkill(ownerId, id);
     skillRepository.deleteByIdAndOwnerId(SkillId.parseId(id), OwnerId.parseKey(ownerId));
+  }
+
+  /** Publishes the owner's skill draft as an append-only immutable revision. */
+  public SkillRevision publish(String ownerId, String id) {
+    Skill skill = findOwnedSkill(ownerId, id);
+    SkillRevision revision = skill.publish();
+    skillRepository.save(skill);
+    return revision;
+  }
+
+  /** Lists the owner's skill revisions in publish order. */
+  public List<SkillRevision> listRevisions(String ownerId, String id) {
+    return findOwnedSkill(ownerId, id).getRevisions();
+  }
+
+  /** Returns one published revision of the owner's skill. */
+  public SkillRevision getRevision(String ownerId, String id, String revisionId) {
+    return findOwnedSkill(ownerId, id)
+        .findRevision(parseRevisionId(revisionId))
+        .orElseThrow(() -> revisionNotFound(revisionId));
+  }
+
+  /** Returns the most recently published revision of the owner's skill. */
+  public SkillRevision getLatestRevision(String ownerId, String id) {
+    return findOwnedSkill(ownerId, id)
+        .findLatestRevision()
+        .orElseThrow(() -> revisionNotFound("latest"));
+  }
+
+  /**
+   * Enumerates resources that pin this skill's published revisions. Dependents are reported by
+   * contributors from other modules, so skill never depends on chat (skill ↛ chat).
+   */
+  public List<ResourceReference> listReferences(String ownerId, String id) {
+    findOwnedSkill(ownerId, id);
+    return resourceReferenceQuery.list(ResourceReferenceQuery.SKILL, OwnerId.parseKey(ownerId), id);
+  }
+
+  private static SkillRevisionId parseRevisionId(String revisionId) {
+    try {
+      return SkillRevisionId.parseId(revisionId);
+    } catch (IllegalArgumentException invalid) {
+      throw revisionNotFound(revisionId);
+    }
+  }
+
+  private static DomainException revisionNotFound(String revisionId) {
+    return DomainException.createNotFoundError(
+        "SKILL_REVISION_NOT_FOUND", "Skill revision not found: " + revisionId);
+  }
+
+  private static List<SkillRevisionId> parseRevisionIds(List<String> revisionIds) {
+    List<SkillRevisionId> parsed = new ArrayList<>();
+    if (revisionIds == null) {
+      return parsed;
+    }
+    for (String revisionId : revisionIds) {
+      if (revisionId == null || revisionId.isBlank()) {
+        continue;
+      }
+      try {
+        parsed.add(SkillRevisionId.parseId(revisionId));
+      } catch (IllegalArgumentException expected) {
+      }
+    }
+    return parsed;
   }
 
   private Skill findOwnedSkill(String ownerId, String id) {
@@ -153,11 +251,13 @@ public class SkillService {
 
   @EventListener
   void handleOwnerErasureRequestedEvent(OwnerErasureRequestedEvent event) {
+    skillRepository.deleteAllRevisionsByOwnerId(event.ownerId());
     skillRepository.deleteAllByOwnerId(event.ownerId());
   }
 
   @EventListener
   void handleGuestLinkedToAccountEvent(GuestLinkedToAccountEvent event) {
     skillRepository.reassignOwnerId(event.fromOwnerId(), event.toOwnerId());
+    skillRepository.reassignRevisionOwnerId(event.fromOwnerId(), event.toOwnerId());
   }
 }

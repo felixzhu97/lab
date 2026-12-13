@@ -8,10 +8,13 @@ import com.ai.automation.service.AutomationService;
 import com.ai.chat.domain.repository.ConversationMemoryRepository;
 import com.ai.chat.infra.persistence.JdbcChatWebSourcesRepository;
 import com.ai.chat.service.ChatSessionEraser;
+import com.ai.chat.service.SessionAssemblyEraser;
 import com.ai.common.domain.model.OwnerId;
+import com.ai.common.service.reference.ResourceReferenceQuery;
 import com.ai.metrics.infra.persistence.JpaAiInvocationEventRepository;
 import com.ai.metrics.service.InvocationEventEraser;
-import com.ai.pipeline.service.CustomAgentService;
+import com.ai.pipeline.service.AgentProfileService;
+import com.ai.pipeline.service.PipelineRunEraser;
 import com.ai.pipeline.service.PipelineTemplateService;
 import com.ai.rag.domain.repository.DocumentReader;
 import com.ai.rag.domain.repository.DocumentTransformer;
@@ -46,10 +49,13 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @Import({
   OwnerErasureService.class,
   ChatSessionEraser.class,
+  SessionAssemblyEraser.class,
+  PipelineRunEraser.class,
   JdbcChatWebSourcesRepository.class,
   SkillService.class,
+  ResourceReferenceQuery.class,
   PipelineTemplateService.class,
-  CustomAgentService.class,
+  AgentProfileService.class,
   AutomationService.class,
   DocumentUploadService.class,
   H2DocumentChunkRepository.class,
@@ -89,7 +95,7 @@ class OwnerPartitionEventsTest extends AbstractDataJpaTest {
             "SELECT LOWER(TABLE_NAME) FROM INFORMATION_SCHEMA.COLUMNS"
                 + " WHERE TABLE_SCHEMA = 'PUBLIC' AND COLUMN_NAME = 'OWNER_ID'",
             String.class);
-    assertThat(ownerTables).as("seed every owner table below").hasSize(9);
+    assertThat(ownerTables).as("seed every owner table below").hasSize(14);
     guestSessionId = seedOwner(GUEST);
     seedOwner(OTHER);
   }
@@ -129,6 +135,8 @@ class OwnerPartitionEventsTest extends AbstractDataJpaTest {
     UUID templateId = UUID.randomUUID();
     UUID scheduleId = UUID.randomUUID();
     UUID documentId = UUID.randomUUID();
+    UUID skillId = UUID.randomUUID();
+    UUID agentProfileId = UUID.randomUUID();
     jdbcTemplate.update(
         "INSERT INTO chat_session (id, owner_id, title, version, created_at, updated_at,"
             + " last_activity_at) VALUES (?, ?, 'Chat', 0, ?, ?, ?)",
@@ -143,42 +151,79 @@ class OwnerPartitionEventsTest extends AbstractDataJpaTest {
         sessionId.toString(),
         now);
     jdbcTemplate.update(
-        "INSERT INTO skill (id, owner_id, name, instructions, enabled, version, created_at,"
-            + " updated_at) VALUES (?, ?, 'Skill', 'Be brief', TRUE, 0, ?, ?)",
-        UUID.randomUUID(),
+        "INSERT INTO skill (id, owner_id, name, description, instructions, enabled, version,"
+            + " created_at, updated_at) VALUES (?, ?, 'Skill', '', 'Be brief', TRUE, 0, ?, ?)",
+        skillId,
         key,
         now,
         now);
     jdbcTemplate.update(
-        "INSERT INTO custom_agent (id, owner_id, agent_type, name, system_prompt, tools,"
+        "INSERT INTO skill_revision (id, skill_id, owner_id, version, instructions, created_at)"
+            + " VALUES (?, ?, ?, 1, 'Be brief', ?)",
+        UUID.randomUUID(),
+        skillId,
+        key,
+        now);
+    jdbcTemplate.update(
+        "INSERT INTO agent_profile (id, owner_id, agent_type, name, description, system_prompt,"
+            + " tools, enabled, version, created_at, updated_at)"
+            + " VALUES (?, ?, 'custom-writer', 'Writer', '', 'Write', '[]', TRUE, 0, ?, ?)",
+        agentProfileId,
+        key,
+        now,
+        now);
+    jdbcTemplate.update(
+        "INSERT INTO agent_profile_revision (id, agent_profile_id, owner_id, version,"
+            + " system_prompt, tools, created_at) VALUES (?, ?, ?, 1, 'Write', '[]', ?)",
+        UUID.randomUUID(),
+        agentProfileId,
+        key,
+        now);
+    jdbcTemplate.update(
+        "INSERT INTO pipeline_template (id, owner_id, name, description, agent_types, brief,"
             + " enabled, version, created_at, updated_at)"
-            + " VALUES (?, ?, 'custom-writer', 'Writer', 'Write', '[]', TRUE, 0, ?, ?)",
-        UUID.randomUUID(),
-        key,
-        now,
-        now);
-    jdbcTemplate.update(
-        "INSERT INTO pipeline_template (id, owner_id, name, agent_types, brief, enabled,"
-            + " version, created_at, updated_at)"
-            + " VALUES (?, ?, 'Pipeline', '[]', 'Brief', TRUE, 0, ?, ?)",
+            + " VALUES (?, ?, 'Pipeline', '', '[]', 'Brief', TRUE, 0, ?, ?)",
         templateId,
         key,
+        now,
+        now);
+    UUID templateRevisionId = UUID.randomUUID();
+    jdbcTemplate.update(
+        "INSERT INTO pipeline_template_revision (id, pipeline_template_id, owner_id, version,"
+            + " agent_types, brief, created_at) VALUES (?, ?, ?, 1, '[]', 'Brief', ?)",
+        templateRevisionId,
+        templateId,
+        key,
+        now);
+    jdbcTemplate.update(
+        "INSERT INTO session_assembly (id, owner_id, skill_revision_ids, created_at)"
+            + " VALUES (?, ?, '[]', ?)",
+        UUID.randomUUID(),
+        key,
+        now);
+    jdbcTemplate.update(
+        "INSERT INTO pipeline_run (id, owner_id, pipeline_template_revision_id, status, version,"
+            + " created_at, updated_at) VALUES (?, ?, ?, 'COMPLETED', 0, ?, ?)",
+        UUID.randomUUID(),
+        key,
+        templateRevisionId.toString(),
         now,
         now);
     jdbcTemplate.update(
         "INSERT INTO automation_schedule (id, owner_id, name, schedule_kind, timezone, enabled,"
-            + " action_type, pipeline_template_id, recipient_email, brief, next_run_at, version,"
+            + " action_type, pipeline_template_revision_id, recipient_email, brief, next_run_at,"
+            + " version,"
             + " created_at, updated_at) VALUES (?, ?, 'Daily', 'CRON', 'UTC', TRUE,"
-            + " 'RUN_PIPELINE', ?, 'owner@example.com', 'Brief', ?, 0, ?, ?)",
+            + " 'RUN_PIPELINE_TEMPLATE', ?, 'owner@example.com', 'Brief', ?, 0, ?, ?)",
         scheduleId,
         key,
-        templateId,
+        templateRevisionId,
         now,
         now,
         now);
     jdbcTemplate.update(
         "INSERT INTO automation_run (id, schedule_id, owner_id, started_at, created_at, status,"
-            + " email_status) VALUES (?, ?, ?, ?, ?, 'SUCCEEDED', 'SENT')",
+            + " email_status) VALUES (?, ?, ?, ?, ?, 'SUCCESS', 'SENT')",
         UUID.randomUUID(),
         scheduleId,
         key,

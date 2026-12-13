@@ -13,6 +13,7 @@ import java.util.Map;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.ColumnDefault;
 
 /** Uploaded RAG document aggregate; chunks and embeddings hang off it. */
 @Entity
@@ -37,6 +38,7 @@ public class RagDocument extends AbstractOwnerAwareEntity<DocumentId> {
   @Column(nullable = false)
   private DocumentStatus status;
 
+  @ColumnDefault("0")
   @Column(nullable = false)
   private int chunkCount;
 

@@ -23,6 +23,6 @@ class LiquibaseSchemaValidationTest extends AbstractDataJpaTest {
   @Test
   @DisplayName("should validate every entity mapping when schema comes from liquibase")
   void shouldValidateEveryEntityMappingWhenSchemaComesFromLiquibase() {
-    assertThat(entityManagerFactory.getMetamodel().getEntities()).hasSize(9);
+    assertThat(entityManagerFactory.getMetamodel().getEntities()).hasSize(15);
   }
 }

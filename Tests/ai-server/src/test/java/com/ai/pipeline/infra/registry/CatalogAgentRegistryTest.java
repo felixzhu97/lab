@@ -6,9 +6,9 @@ import static org.mockito.Mockito.when;
 import com.ai.common.domain.model.OwnerId;
 import com.ai.common.infra.prompt.PromptTemplates;
 import com.ai.pipeline.domain.model.AgentDefinition;
+import com.ai.pipeline.domain.model.AgentProfile;
 import com.ai.pipeline.domain.model.AgentType;
-import com.ai.pipeline.domain.model.CustomAgent;
-import com.ai.pipeline.domain.repository.CustomAgentRepository;
+import com.ai.pipeline.domain.repository.AgentProfileRepository;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,12 +24,12 @@ class CatalogAgentRegistryTest {
 
   private static final OwnerId OWNER = OwnerId.parseKey("c:client-a");
 
-  @Mock private CustomAgentRepository customAgents;
+  @Mock private AgentProfileRepository agentProfiles;
   private CatalogAgentRegistry registry;
 
   @BeforeEach
   void setUp() {
-    registry = new CatalogAgentRegistry(new PromptTemplates(), customAgents);
+    registry = new CatalogAgentRegistry(new PromptTemplates(), agentProfiles);
   }
 
   @Test
@@ -43,7 +43,7 @@ class CatalogAgentRegistryTest {
   void shouldOverrideBuiltinWithEnabledClientDefinition() {
     String agentType = registry.listWorkers("c:client-a", "en").getFirst().getType().getValue();
     library(
-        CustomAgent.createAgent(
+        AgentProfile.createAgent(
             "c:client-a",
             agentType,
             "Override Name",
@@ -69,7 +69,7 @@ class CatalogAgentRegistryTest {
   @Test
   void shouldIncludeCustomTypeFromEnabledLibrary() {
     library(
-        CustomAgent.createAgent(
+        AgentProfile.createAgent(
             "c:client-a", "custom_writer", "Writer", "writes", "You write.", List.of("document")));
 
     assertThat(registry.listAll("c:client-a", "en"))
@@ -82,11 +82,12 @@ class CatalogAgentRegistryTest {
 
   @Test
   @DisplayName("should keep built-in order and append custom agents with new types last")
-  void shouldKeepBuiltInOrderAndAppendCustomAgentsWithNewTypesLast() {
+  void shouldKeepBuiltInOrderAndAppendAgentProfilesWithNewTypesLast() {
     List<String> builtinTypes =
         registry.listBuiltins("en").stream().map(agent -> agent.getType().getValue()).toList();
     library(
-        CustomAgent.createAgent("c:client-a", "legal", "Legal", "", "Check contracts.", List.of()));
+        AgentProfile.createAgent(
+            "c:client-a", "legal", "Legal", "", "Check contracts.", List.of()));
 
     List<String> allTypes =
         registry.listAll("c:client-a", "en").stream()
@@ -99,17 +100,18 @@ class CatalogAgentRegistryTest {
 
   @Test
   @DisplayName("should find a custom agent whatever the case of the requested type")
-  void shouldFindACustomAgentWhateverTheCaseOfTheRequestedType() {
+  void shouldFindAAgentProfileWhateverTheCaseOfTheRequestedType() {
     library(
-        CustomAgent.createAgent("c:client-a", "legal", "Legal", "", "Check contracts.", List.of()));
+        AgentProfile.createAgent(
+            "c:client-a", "legal", "Legal", "", "Check contracts.", List.of()));
 
     assertThat(registry.findByType(AgentType.createType(" Legal "), "c:client-a", "en"))
         .map(AgentDefinition::getName)
         .contains("Legal");
   }
 
-  private void library(CustomAgent... agents) {
-    when(customAgents.findAllByOwnerIdAndEnabledTrueOrderByNameAsc(OWNER))
+  private void library(AgentProfile... agents) {
+    when(agentProfiles.findAllByOwnerIdAndEnabledTrueOrderByNameAsc(OWNER))
         .thenReturn(List.of(agents));
   }
 }

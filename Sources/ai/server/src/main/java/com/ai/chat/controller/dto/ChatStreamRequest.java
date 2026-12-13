@@ -15,7 +15,7 @@ import java.util.List;
  * @param provider optional LLM provider
  * @param model optional model id
  * @param toolsEnabled whether tools are enabled
- * @param skillIds optional skill ids
+ * @param skillRevisionIds optional pinned skill revision ids
  */
 public record ChatStreamRequest(
     @NotEmpty @Size(max = ChatStreamRequest.MAX_MESSAGES) @Valid List<Message> messages,
@@ -23,7 +23,7 @@ public record ChatStreamRequest(
     @Size(max = 50) String provider,
     @Size(max = 100) String model,
     Boolean toolsEnabled,
-    @Size(max = 20) List<String> skillIds) {
+    @Size(max = 20) List<String> skillRevisionIds) {
 
   public static final int MAX_MESSAGES = 200;
   public static final int MAX_CONTENT_LENGTH = 32_000;

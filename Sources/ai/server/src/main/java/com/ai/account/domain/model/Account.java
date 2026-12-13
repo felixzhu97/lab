@@ -6,6 +6,8 @@ import com.lab.kernel.AbstractEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.Objects;
@@ -13,10 +15,14 @@ import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.NaturalId;
 
 /** Signed-in OAuth / IAM identity, optionally linked to one browser Anonymous id. */
 @Entity
+@Table(
+    uniqueConstraints =
+        @UniqueConstraint(name = "uk_account_linked_client_id", columnNames = "linked_client_id"))
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED, force = true)
 public class Account extends AbstractEntity<AccountId> {
@@ -52,6 +58,7 @@ public class Account extends AbstractEntity<AccountId> {
   @Column(length = 64)
   private ClientId linkedClientId;
 
+  @ColumnDefault("true")
   @Column(nullable = false)
   private boolean active = true;
 

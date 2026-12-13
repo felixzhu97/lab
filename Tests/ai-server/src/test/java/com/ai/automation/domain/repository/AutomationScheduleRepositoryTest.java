@@ -4,8 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ai.automation.domain.model.AutomationSchedule;
 import com.ai.common.domain.model.OwnerId;
+import com.ai.pipeline.domain.model.PipelineTemplateRevisionId;
 import com.ai.testsupport.AbstractDataJpaTest;
 import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -86,6 +88,24 @@ class AutomationScheduleRepositoryTest extends AbstractDataJpaTest {
         .extracting(AutomationSchedule::getName)
         .containsExactly("Second", "First");
     assertThat(repository.countByOwnerId(OWNER)).isEqualTo(2);
+  }
+
+  @Test
+  @DisplayName("should list only the owner's schedules that pin one of the revisions")
+  void shouldListOnlyTheOwnersSchedulesThatPinOneOfTheRevisions() {
+    AutomationSchedule mine = save(OWNER, "Mine", "0 0 9 * * *", JAN_1);
+    save(OTHER, "Theirs", "0 0 9 * * *", JAN_1);
+    flushAndClear();
+
+    assertThat(
+            repository.findAllByOwnerIdAndPipelineTemplateRevisionIdIn(
+                OWNER, List.of(mine.getPipelineTemplateRevisionId())))
+        .extracting(AutomationSchedule::getId)
+        .containsExactly(mine.getId());
+    assertThat(
+            repository.findAllByOwnerIdAndPipelineTemplateRevisionIdIn(
+                OTHER, List.of(PipelineTemplateRevisionId.generateId())))
+        .isEmpty();
   }
 
   private AutomationSchedule save(OwnerId owner, String name, String cron, Instant now) {

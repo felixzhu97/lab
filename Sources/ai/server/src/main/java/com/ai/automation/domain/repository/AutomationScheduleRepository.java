@@ -4,7 +4,9 @@ import com.ai.automation.domain.model.AutomationSchedule;
 import com.ai.automation.domain.model.ScheduleId;
 import com.ai.common.domain.model.OwnerId;
 import com.ai.common.domain.repository.OwnerPartitionedRepository;
+import com.ai.pipeline.domain.model.PipelineTemplateRevisionId;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Limit;
@@ -21,6 +23,10 @@ public interface AutomationScheduleRepository
 
   /** Lists the owner's schedules, newest first. */
   List<AutomationSchedule> findAllByOwnerIdOrderByCreatedAtDesc(OwnerId ownerId);
+
+  /** Lists the owner's schedules that pin any of the pipeline template revisions. */
+  List<AutomationSchedule> findAllByOwnerIdAndPipelineTemplateRevisionIdIn(
+      OwnerId ownerId, Collection<PipelineTemplateRevisionId> revisionIds);
 
   /** Counts the owner's schedules. */
   long countByOwnerId(OwnerId ownerId);

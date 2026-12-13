@@ -13,8 +13,12 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.ai.common.domain.model.OwnerId;
+import com.ai.common.domain.model.ResourceReference;
+import com.ai.common.service.reference.ResourceReferenceQuery;
 import com.ai.skill.domain.model.Skill;
 import com.ai.skill.domain.model.SkillId;
+import com.ai.skill.domain.model.SkillRevision;
+import com.ai.skill.domain.model.SkillRevisionId;
 import com.ai.skill.domain.repository.SkillRepository;
 import com.lab.errors.DomainException;
 import java.util.List;
@@ -34,6 +38,7 @@ class SkillServiceTest {
   private static final OwnerId OWNER = OwnerId.parseKey(CLIENT_ID);
 
   @Mock private SkillRepository repository;
+  @Mock private ResourceReferenceQuery resourceReferenceQuery;
   @InjectMocks private SkillService useCase;
 
   @Test
@@ -81,6 +86,87 @@ class SkillServiceTest {
     assertThat(useCase.buildSkillsPrompt(CLIENT_ID, List.of("not-a-uuid"))).isEmpty();
     assertThat(useCase.buildSkillsPrompt(CLIENT_ID, null)).isEmpty();
     verifyNoInteractions(repository);
+  }
+
+  @Test
+  @DisplayName("should build the prompt from the published revision, not from the draft")
+  void shouldBuildThePromptFromThePublishedRevisionNotFromTheDraft() {
+    Skill skill = Skill.createSkill(CLIENT_ID, "Brief Style", "", "Be short.", List.of());
+    SkillRevision revision = skill.publish();
+    skill.updateDraft("Brief Style", "", "Be verbose.", List.of());
+    when(repository.findEnabledByOwnerIdAndRevisionIds(OWNER, List.of(revision.getId())))
+        .thenReturn(List.of(skill));
+
+    String prompt =
+        useCase
+            .buildSkillsPromptFromRevisions(
+                CLIENT_ID, List.of(revision.getId().toString(), "not-a-uuid"))
+            .orElseThrow();
+
+    assertThat(prompt)
+        .contains("## Active Skills")
+        .contains("### Brief Style")
+        .contains("Be short.")
+        .doesNotContain("Be verbose.");
+  }
+
+  @Test
+  @DisplayName("should return no revision prompt when no revision id resolves")
+  void shouldReturnNoRevisionPromptWhenNoRevisionIdResolves() {
+    assertThat(useCase.buildSkillsPromptFromRevisions(CLIENT_ID, List.of("not-a-uuid"))).isEmpty();
+    assertThat(useCase.buildSkillsPromptFromRevisions(CLIENT_ID, null)).isEmpty();
+    assertThat(
+            useCase.buildSkillsPromptFromRevisions(
+                CLIENT_ID, List.of(SkillRevisionId.generateId().toString())))
+        .isEmpty();
+  }
+
+  @Test
+  @DisplayName("should return a revision by id and the latest one")
+  void shouldReturnARevisionByIdAndTheLatestOne() {
+    Skill skill = Skill.createSkill(CLIENT_ID, "Brief Style", "", "v1", List.of());
+    SkillRevision first = skill.publish();
+    skill.updateDraft("Brief Style", "", "v2", List.of());
+    SkillRevision second = skill.publish();
+    when(repository.findByIdAndOwnerId(skill.getId(), OWNER)).thenReturn(Optional.of(skill));
+
+    assertThat(useCase.getRevision(CLIENT_ID, skill.getId().toString(), first.getId().toString()))
+        .isSameAs(first);
+    assertThat(useCase.getLatestRevision(CLIENT_ID, skill.getId().toString())).isSameAs(second);
+    assertThat(first.getOwnerIdValue()).isEqualTo(CLIENT_ID);
+  }
+
+  @Test
+  @DisplayName("should throw when revision missing or skill never published")
+  void shouldThrowWhenRevisionMissingOrSkillNeverPublished() {
+    Skill skill = Skill.createSkill(CLIENT_ID, "Brief Style", "", "v1", List.of());
+    when(repository.findByIdAndOwnerId(skill.getId(), OWNER)).thenReturn(Optional.of(skill));
+    String skillId = skill.getId().toString();
+
+    assertThatThrownBy(
+            () -> useCase.getRevision(CLIENT_ID, skillId, SkillRevisionId.generateId().toString()))
+        .isInstanceOf(DomainException.class)
+        .hasFieldOrPropertyWithValue("code", "SKILL_REVISION_NOT_FOUND");
+    assertThatThrownBy(() -> useCase.getRevision(CLIENT_ID, skillId, "not-a-uuid"))
+        .isInstanceOf(DomainException.class)
+        .hasFieldOrPropertyWithValue("code", "SKILL_REVISION_NOT_FOUND");
+    assertThatThrownBy(() -> useCase.getLatestRevision(CLIENT_ID, skillId))
+        .isInstanceOf(DomainException.class)
+        .hasFieldOrPropertyWithValue("code", "SKILL_REVISION_NOT_FOUND");
+  }
+
+  @Test
+  @DisplayName("should list references through the aggregated query once the skill is owned")
+  void shouldListReferencesThroughTheAggregatedQueryOnceTheSkillIsOwned() {
+    Skill skill = Skill.createSkill(CLIENT_ID, "Brief Style", "", "v1", List.of());
+    String skillId = skill.getId().toString();
+    when(repository.findByIdAndOwnerId(skill.getId(), OWNER)).thenReturn(Optional.of(skill));
+    List<ResourceReference> references =
+        List.of(ResourceReference.createReference("sessionAssembly", "assembly-1"));
+    when(resourceReferenceQuery.list(ResourceReferenceQuery.SKILL, OWNER, skillId))
+        .thenReturn(references);
+
+    assertThat(useCase.listReferences(CLIENT_ID, skillId)).isEqualTo(references);
   }
 
   @Test

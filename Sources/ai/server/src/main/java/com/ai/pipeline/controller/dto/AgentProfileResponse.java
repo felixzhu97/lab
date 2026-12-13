@@ -1,10 +1,10 @@
 package com.ai.pipeline.controller.dto;
 
-import com.ai.pipeline.domain.model.CustomAgent;
+import com.ai.pipeline.domain.model.AgentProfile;
 import java.time.Instant;
 import java.util.List;
 
-public record CustomAgentResponse(
+public record AgentProfileResponse(
     String id,
     String agentType,
     String name,
@@ -15,8 +15,8 @@ public record CustomAgentResponse(
     Instant createdAt,
     Instant updatedAt) {
   /** Builds a response from a saved library agent definition. */
-  public static CustomAgentResponse createResponse(CustomAgent agent) {
-    return new CustomAgentResponse(
+  public static AgentProfileResponse createResponse(AgentProfile agent) {
+    return new AgentProfileResponse(
         agent.getId().toString(),
         agent.getAgentType(),
         agent.getName(),

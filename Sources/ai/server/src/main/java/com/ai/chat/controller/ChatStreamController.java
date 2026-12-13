@@ -54,8 +54,8 @@ public class ChatStreamController {
   @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
   public Flux<String> streamChat(
       @Valid @RequestBody ChatStreamRequest request, HttpServletRequest httpRequest) {
-    TextChatOptions options = buildChatOptions(request, httpRequest);
     String ownerId = ownerContext.requireValue(httpRequest);
+    TextChatOptions options = buildChatOptions(request, ownerId);
 
     if (request.sessionId() != null && !request.sessionId().isBlank()) {
       String userMessage = extractLastUserMessage(request.messages());
@@ -76,16 +76,20 @@ public class ChatStreamController {
     return chatService.streamChat(messages, options, ownerId);
   }
 
-  private TextChatOptions buildChatOptions(
-      ChatStreamRequest request, HttpServletRequest httpRequest) {
+  private TextChatOptions buildChatOptions(ChatStreamRequest request, String ownerId) {
     TextChatOptions baseOptions =
         TextChatOptions.createOptions(request.provider(), request.model(), request.toolsEnabled());
-    List<String> skillIds = request.skillIds();
-    if (skillIds == null || skillIds.isEmpty()) {
+    // The session's pinned assembly wins; the request's revision ids are the stateless fallback.
+    List<String> skillRevisionIds =
+        chatService.findPinnedSkillRevisionIds(request.sessionId(), ownerId);
+    if (skillRevisionIds == null || skillRevisionIds.isEmpty()) {
+      skillRevisionIds = request.skillRevisionIds();
+    }
+    if (skillRevisionIds == null || skillRevisionIds.isEmpty()) {
       return baseOptions;
     }
     return skillService
-        .buildSkillsPrompt(ownerContext.requireValue(httpRequest), skillIds)
+        .buildSkillsPromptFromRevisions(ownerId, skillRevisionIds)
         .map(baseOptions::withSkillSystemPrompt)
         .orElse(baseOptions);
   }

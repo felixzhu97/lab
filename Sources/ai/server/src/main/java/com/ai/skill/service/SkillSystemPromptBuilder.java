@@ -22,9 +22,17 @@ public final class SkillSystemPromptBuilder {
     if (skills == null || skills.isEmpty()) {
       return null;
     }
+    return buildPromptFromSections(skills.stream().map(Skill::buildPromptSection).toList());
+  }
+
+  /** Builds the skills prompt from rendered sections, or {@code null} when there are none. */
+  public static String buildPromptFromSections(List<String> sections) {
+    if (sections == null || sections.isEmpty()) {
+      return null;
+    }
     StringBuilder builder = new StringBuilder(HEADER);
-    for (Skill skill : skills) {
-      builder.append('\n').append(skill.buildPromptSection());
+    for (String section : sections) {
+      builder.append('\n').append(section);
     }
     return builder.toString();
   }

@@ -1,10 +1,12 @@
 package com.ai.pipeline.controller;
 
 import com.ai.account.controller.OwnerContext;
+import com.ai.common.controller.dto.ListResourceReferencesResponse;
 import com.ai.pipeline.controller.dto.BuiltinPipelineTemplateResponse;
 import com.ai.pipeline.controller.dto.CreatePipelineTemplateFromDefinitionRequest;
 import com.ai.pipeline.controller.dto.CreatePipelineTemplateRequest;
 import com.ai.pipeline.controller.dto.PipelineTemplateResponse;
+import com.ai.pipeline.controller.dto.PipelineTemplateRevisionResponse;
 import com.ai.pipeline.controller.dto.SetPipelineTemplateEnabledRequest;
 import com.ai.pipeline.controller.dto.UpdatePipelineTemplateRequest;
 import com.ai.pipeline.service.PipelineTemplateService;
@@ -34,6 +36,24 @@ public class PipelineTemplateController {
   private final PipelineTemplateService pipelineTemplateService;
   private final OwnerContext ownerContext;
 
+  /** Lists the owner's saved pipelines. */
+  @GetMapping("/templates")
+  public List<PipelineTemplateResponse> listLibrary(HttpServletRequest request) {
+    String ownerId = ownerContext.requireValue(request);
+    return pipelineTemplateService.listLibrary(ownerId).stream()
+        .map(PipelineTemplateResponse::createResponse)
+        .toList();
+  }
+
+  /** Returns one saved pipeline. */
+  @GetMapping("/templates/{pipelineTemplateId}")
+  public PipelineTemplateResponse getTemplate(
+      @PathVariable String pipelineTemplateId, HttpServletRequest request) {
+    String ownerId = ownerContext.requireValue(request);
+    return PipelineTemplateResponse.createResponse(
+        pipelineTemplateService.getTemplate(ownerId, pipelineTemplateId));
+  }
+
   /** Lists the built-in pipeline templates. */
   @GetMapping("/template-definitions")
   public List<BuiltinPipelineTemplateResponse> listTemplates(
@@ -44,13 +64,31 @@ public class PipelineTemplateController {
         .toList();
   }
 
-  /** Lists the owner's saved pipelines. */
-  @GetMapping("/templates")
-  public List<PipelineTemplateResponse> listLibrary(HttpServletRequest request) {
+  /**
+   * Lists the resources that reference the pipeline's published revisions; call before deleting.
+   *
+   * @see <a href="https://google.aip.dev/156">AIP-156</a>
+   */
+  @GetMapping("/templates/{pipelineTemplateId}/references")
+  public ListResourceReferencesResponse listReferences(
+      @PathVariable String pipelineTemplateId, HttpServletRequest request) {
     String ownerId = ownerContext.requireValue(request);
-    return pipelineTemplateService.listLibrary(ownerId).stream()
-        .map(PipelineTemplateResponse::createResponse)
-        .toList();
+    return ListResourceReferencesResponse.createResponse(
+        pipelineTemplateService.listReferences(ownerId, pipelineTemplateId));
+  }
+
+  /**
+   * Publishes the pipeline template draft as an immutable revision; not idempotent, each call
+   * appends one.
+   *
+   * @see <a href="https://google.aip.dev/136">AIP-136</a>
+   */
+  @PostMapping("/templates/{pipelineTemplateId}:publish")
+  public PipelineTemplateRevisionResponse publish(
+      @PathVariable String pipelineTemplateId, HttpServletRequest request) {
+    String ownerId = ownerContext.requireValue(request);
+    return PipelineTemplateRevisionResponse.createResponse(
+        pipelineTemplateService.publish(ownerId, pipelineTemplateId));
   }
 
   /** Saves a copy of a built-in template. */
@@ -85,17 +123,17 @@ public class PipelineTemplateController {
                     null)));
   }
 
-  /** Updates a saved pipeline. */
-  @PutMapping("/templates/{id}")
+  /** Updates the pipeline draft; published revisions stay untouched. */
+  @PutMapping("/templates/{pipelineTemplateId}")
   public PipelineTemplateResponse updateTemplate(
-      @PathVariable String id,
+      @PathVariable String pipelineTemplateId,
       @Valid @RequestBody UpdatePipelineTemplateRequest body,
       HttpServletRequest request) {
     String ownerId = ownerContext.requireValue(request);
     return PipelineTemplateResponse.createResponse(
         pipelineTemplateService.updateTemplate(
             ownerId,
-            id,
+            pipelineTemplateId,
             body.name(),
             body.description(),
             body.agentTypes(),
@@ -104,22 +142,65 @@ public class PipelineTemplateController {
   }
 
   /** Turns a saved pipeline on or off. */
-  @PatchMapping("/templates/{id}/enabled")
+  @PatchMapping("/templates/{pipelineTemplateId}/enabled")
   public PipelineTemplateResponse setEnabled(
-      @PathVariable String id,
+      @PathVariable String pipelineTemplateId,
       @Valid @RequestBody SetPipelineTemplateEnabledRequest body,
       HttpServletRequest request) {
     String ownerId = ownerContext.requireValue(request);
     return PipelineTemplateResponse.createResponse(
-        pipelineTemplateService.setEnabled(ownerId, id, body.enabled()));
+        pipelineTemplateService.setEnabled(ownerId, pipelineTemplateId, body.enabled()));
   }
 
   /** Deletes a saved pipeline. */
-  @DeleteMapping("/templates/{id}")
-  public ResponseEntity<Void> deleteTemplate(@PathVariable String id, HttpServletRequest request) {
+  @DeleteMapping("/templates/{pipelineTemplateId}")
+  public ResponseEntity<Void> deleteTemplate(
+      @PathVariable String pipelineTemplateId, HttpServletRequest request) {
     String ownerId = ownerContext.requireValue(request);
-    pipelineTemplateService.deleteTemplate(ownerId, id);
+    pipelineTemplateService.deleteTemplate(ownerId, pipelineTemplateId);
     return ResponseEntity.noContent().build();
+  }
+
+  /**
+   * Lists the pipeline template's published revisions in publish order.
+   *
+   * @see <a href="https://google.aip.dev/162">AIP-162</a>
+   */
+  @GetMapping("/templates/{pipelineTemplateId}/revisions")
+  public List<PipelineTemplateRevisionResponse> listRevisions(
+      @PathVariable String pipelineTemplateId, HttpServletRequest request) {
+    String ownerId = ownerContext.requireValue(request);
+    return pipelineTemplateService.listRevisions(ownerId, pipelineTemplateId).stream()
+        .map(PipelineTemplateRevisionResponse::createResponse)
+        .toList();
+  }
+
+  /**
+   * Returns one published revision of the pipeline template.
+   *
+   * @see <a href="https://google.aip.dev/162">AIP-162</a>
+   */
+  @GetMapping("/templates/{pipelineTemplateId}/revisions/{revisionId}")
+  public PipelineTemplateRevisionResponse getRevision(
+      @PathVariable String pipelineTemplateId,
+      @PathVariable String revisionId,
+      HttpServletRequest request) {
+    String ownerId = ownerContext.requireValue(request);
+    return PipelineTemplateRevisionResponse.createResponse(
+        pipelineTemplateService.getRevision(ownerId, pipelineTemplateId, revisionId));
+  }
+
+  /**
+   * Returns the most recently published revision of the pipeline template.
+   *
+   * @see <a href="https://google.aip.dev/162">AIP-162</a>
+   */
+  @GetMapping("/templates/{pipelineTemplateId}/revisions/latest")
+  public PipelineTemplateRevisionResponse getLatestRevision(
+      @PathVariable String pipelineTemplateId, HttpServletRequest request) {
+    String ownerId = ownerContext.requireValue(request);
+    return PipelineTemplateRevisionResponse.createResponse(
+        pipelineTemplateService.getLatestRevision(ownerId, pipelineTemplateId));
   }
 
   private static String resolveLanguage(String lang, HttpServletRequest request) {

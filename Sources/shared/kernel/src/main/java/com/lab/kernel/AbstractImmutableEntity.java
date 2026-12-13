@@ -14,6 +14,7 @@ import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
 import org.springframework.data.domain.Persistable;
 
@@ -39,6 +40,7 @@ public abstract class AbstractImmutableEntity<IdT extends AbstractEmbeddable>
   protected IdT id;
 
   @CreationTimestamp
+  @ColumnDefault("now()")
   @Column(nullable = false, updatable = false)
   protected Instant createdAt = Instant.now();
 

@@ -1,10 +1,12 @@
 package com.ai.skill.controller;
 
 import com.ai.account.controller.OwnerContext;
+import com.ai.common.controller.dto.ListResourceReferencesResponse;
 import com.ai.skill.controller.dto.CreateSkillFromTemplateRequest;
 import com.ai.skill.controller.dto.CreateSkillRequest;
 import com.ai.skill.controller.dto.SetSkillEnabledRequest;
 import com.ai.skill.controller.dto.SkillResponse;
+import com.ai.skill.controller.dto.SkillRevisionResponse;
 import com.ai.skill.controller.dto.SkillTemplateResponse;
 import com.ai.skill.controller.dto.UpdateSkillRequest;
 import com.ai.skill.service.SkillService;
@@ -41,6 +43,13 @@ public class SkillController {
     return skillService.listSkills(ownerId).stream().map(SkillResponse::createResponse).toList();
   }
 
+  /** Returns one skill. */
+  @GetMapping("/{skillId}")
+  public SkillResponse getSkill(@PathVariable String skillId, HttpServletRequest request) {
+    String ownerId = ownerContext.requireValue(request);
+    return SkillResponse.createResponse(skillService.getSkill(ownerId, skillId));
+  }
+
   /** Lists the built-in skill templates. */
   @GetMapping("/templates")
   public List<SkillTemplateResponse> listTemplates(
@@ -51,11 +60,28 @@ public class SkillController {
         .toList();
   }
 
-  /** Returns one skill. */
-  @GetMapping("/{id}")
-  public SkillResponse getSkill(@PathVariable String id, HttpServletRequest request) {
+  /**
+   * Lists the resources that reference the skill's published revisions; call before deleting.
+   *
+   * @see <a href="https://google.aip.dev/156">AIP-156</a>
+   */
+  @GetMapping("/{skillId}/references")
+  public ListResourceReferencesResponse listReferences(
+      @PathVariable String skillId, HttpServletRequest request) {
     String ownerId = ownerContext.requireValue(request);
-    return SkillResponse.createResponse(skillService.getSkill(ownerId, id));
+    return ListResourceReferencesResponse.createResponse(
+        skillService.listReferences(ownerId, skillId));
+  }
+
+  /**
+   * Publishes the skill draft as an immutable revision; not idempotent, each call appends one.
+   *
+   * @see <a href="https://google.aip.dev/136">AIP-136</a>
+   */
+  @PostMapping("/{skillId}:publish")
+  public SkillRevisionResponse publish(@PathVariable String skillId, HttpServletRequest request) {
+    String ownerId = ownerContext.requireValue(request);
+    return SkillRevisionResponse.createResponse(skillService.publish(ownerId, skillId));
   }
 
   /** Creates a skill. */
@@ -88,17 +114,17 @@ public class SkillController {
                 skillService.createFromTemplate(ownerId, body.templateId(), language)));
   }
 
-  /** Updates a skill. */
-  @PutMapping("/{id}")
+  /** Updates the skill draft; published revisions stay untouched. */
+  @PutMapping("/{skillId}")
   public SkillResponse updateSkill(
-      @PathVariable String id,
+      @PathVariable String skillId,
       @Valid @RequestBody UpdateSkillRequest body,
       HttpServletRequest request) {
     String ownerId = ownerContext.requireValue(request);
     return SkillResponse.createResponse(
         skillService.updateSkill(
             ownerId,
-            id,
+            skillId,
             body.name(),
             body.description(),
             body.instructions(),
@@ -106,21 +132,61 @@ public class SkillController {
   }
 
   /** Turns a skill on or off. */
-  @PatchMapping("/{id}/enabled")
+  @PatchMapping("/{skillId}/enabled")
   public SkillResponse setEnabled(
-      @PathVariable String id,
+      @PathVariable String skillId,
       @Valid @RequestBody SetSkillEnabledRequest body,
       HttpServletRequest request) {
     String ownerId = ownerContext.requireValue(request);
-    return SkillResponse.createResponse(skillService.setEnabled(ownerId, id, body.enabled()));
+    return SkillResponse.createResponse(skillService.setEnabled(ownerId, skillId, body.enabled()));
   }
 
   /** Deletes a skill. */
-  @DeleteMapping("/{id}")
-  public ResponseEntity<Void> deleteSkill(@PathVariable String id, HttpServletRequest request) {
+  @DeleteMapping("/{skillId}")
+  public ResponseEntity<Void> deleteSkill(
+      @PathVariable String skillId, HttpServletRequest request) {
     String ownerId = ownerContext.requireValue(request);
-    skillService.deleteSkill(ownerId, id);
+    skillService.deleteSkill(ownerId, skillId);
     return ResponseEntity.noContent().build();
+  }
+
+  /**
+   * Lists the skill's published revisions in publish order.
+   *
+   * @see <a href="https://google.aip.dev/162">AIP-162</a>
+   */
+  @GetMapping("/{skillId}/revisions")
+  public List<SkillRevisionResponse> listRevisions(
+      @PathVariable String skillId, HttpServletRequest request) {
+    String ownerId = ownerContext.requireValue(request);
+    return skillService.listRevisions(ownerId, skillId).stream()
+        .map(SkillRevisionResponse::createResponse)
+        .toList();
+  }
+
+  /**
+   * Returns one published revision of the skill.
+   *
+   * @see <a href="https://google.aip.dev/162">AIP-162</a>
+   */
+  @GetMapping("/{skillId}/revisions/{revisionId}")
+  public SkillRevisionResponse getRevision(
+      @PathVariable String skillId, @PathVariable String revisionId, HttpServletRequest request) {
+    String ownerId = ownerContext.requireValue(request);
+    return SkillRevisionResponse.createResponse(
+        skillService.getRevision(ownerId, skillId, revisionId));
+  }
+
+  /**
+   * Returns the most recently published revision of the skill.
+   *
+   * @see <a href="https://google.aip.dev/162">AIP-162</a>
+   */
+  @GetMapping("/{skillId}/revisions/latest")
+  public SkillRevisionResponse getLatestRevision(
+      @PathVariable String skillId, HttpServletRequest request) {
+    String ownerId = ownerContext.requireValue(request);
+    return SkillRevisionResponse.createResponse(skillService.getLatestRevision(ownerId, skillId));
   }
 
   private static String resolveLanguage(String lang, HttpServletRequest request) {

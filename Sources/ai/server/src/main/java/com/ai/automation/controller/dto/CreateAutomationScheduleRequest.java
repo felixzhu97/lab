@@ -12,6 +12,6 @@ public record CreateAutomationScheduleRequest(
     String cronExpression,
     Instant runAt,
     @NotBlank String timezone,
-    @NotBlank String pipelineTemplateId,
+    @NotBlank String pipelineTemplateRevisionId,
     @NotBlank @Email String recipientEmail,
     @NotBlank String brief) {}

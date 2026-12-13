@@ -3,9 +3,12 @@ package com.ai.chat.service;
 import com.ai.chat.domain.model.ChatMessage;
 import com.ai.chat.domain.model.ChatSession;
 import com.ai.chat.domain.model.ChatSessionId;
+import com.ai.chat.domain.model.SessionAssembly;
+import com.ai.chat.domain.model.SessionAssemblyId;
 import com.ai.chat.domain.repository.ChatSessionRepository;
 import com.ai.chat.domain.repository.ChatWebSourcesRepository;
 import com.ai.chat.domain.repository.ConversationMemoryRepository;
+import com.ai.chat.domain.repository.SessionAssemblyRepository;
 import com.ai.common.domain.event.AiInvocationCompletedEvent;
 import com.ai.common.domain.event.AiInvocationFailedEvent;
 import com.ai.common.domain.model.OwnerId;
@@ -55,6 +58,7 @@ public class ChatService {
 
   private final ChatClientProvider chatClientProvider;
   private final ChatSessionRepository repository;
+  private final SessionAssemblyRepository sessionAssemblyRepository;
   private final RetryTemplate retryTemplate;
   private final ChatMemory chatMemory;
   private final ConversationMemoryRepository conversationMemoryRepository;
@@ -160,9 +164,17 @@ public class ChatService {
     return aiResponse;
   }
 
-  /** Creates an empty chat session owned by the client. */
-  public ChatSession createSession(String title, String ownerId) {
-    ChatSession session = ChatSession.createSession(title, ownerId);
+  /** Creates an empty chat session, pinning an assembly built from the revision ids when needed. */
+  public ChatSession createSession(
+      String title, String ownerId, SessionAssemblyId assemblyId, List<String> skillRevisionIds) {
+    SessionAssemblyId resolved = assemblyId;
+    if (resolved == null && skillRevisionIds != null && !skillRevisionIds.isEmpty()) {
+      SessionAssembly assembly =
+          SessionAssembly.assemble(OwnerId.parseKey(ownerId), skillRevisionIds, null);
+      sessionAssemblyRepository.save(assembly);
+      resolved = assembly.getId();
+    }
+    ChatSession session = ChatSession.createSession(title, ownerId, resolved);
     repository.save(session);
     return session;
   }
@@ -267,6 +279,28 @@ public class ChatService {
     return repository
         .findByIdAndOwnerId(ChatSessionId.parseId(sessionId), OwnerId.parseKey(ownerId))
         .map(this::withStoredMessages);
+  }
+
+  /**
+   * Returns the skill revision ids pinned by the session's assembly, or an empty list when the
+   * session is unknown, not the client's, or has no assembly. Runtime prompts read these
+   * immutable pins, never skill drafts.
+   */
+  public List<String> findPinnedSkillRevisionIds(String sessionId, String ownerId) {
+    if (sessionId == null || sessionId.isBlank()) {
+      return List.of();
+    }
+    OwnerId owner = OwnerId.parseKey(ownerId);
+    try {
+      return repository
+          .findByIdAndOwnerId(ChatSessionId.parseId(sessionId), owner)
+          .map(ChatSession::getAssemblyId)
+          .flatMap(assemblyId -> sessionAssemblyRepository.findByIdAndOwnerId(assemblyId, owner))
+          .map(SessionAssembly::getSkillRevisionIds)
+          .orElse(List.of());
+    } catch (IllegalArgumentException invalidSessionId) {
+      return List.of();
+    }
   }
 
   /** Deletes every session owned by the client. */

@@ -9,6 +9,7 @@ import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.ColumnDefault;
 
 /** Immutable entity partitioned by owner_id. */
 @MappedSuperclass
@@ -18,6 +19,7 @@ public abstract class AbstractOwnerAwareImmutable<IdT extends AbstractEmbeddable
     extends AbstractImmutableEntity<IdT> {
 
   @NotNull
+  @ColumnDefault("'c:legacy-orphan'")
   @Column(nullable = false, length = 80)
   protected OwnerId ownerId;
 

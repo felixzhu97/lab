@@ -12,8 +12,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.ai.common.domain.model.OwnerId;
+import com.ai.common.domain.model.ResourceReference;
+import com.ai.common.service.reference.ResourceReferenceQuery;
 import com.ai.pipeline.domain.model.PipelineTemplate;
 import com.ai.pipeline.domain.model.PipelineTemplateId;
+import com.ai.pipeline.domain.model.PipelineTemplateRevision;
+import com.ai.pipeline.domain.model.PipelineTemplateRevisionId;
 import com.ai.pipeline.domain.repository.PipelineTemplateRepository;
 import com.lab.errors.DomainException;
 import java.util.List;
@@ -33,6 +37,7 @@ class PipelineTemplateServiceTest {
   private static final OwnerId OWNER = OwnerId.parseKey(CLIENT_ID);
 
   @Mock private PipelineTemplateRepository repository;
+  @Mock private ResourceReferenceQuery resourceReferenceQuery;
   @InjectMocks private PipelineTemplateService useCase;
 
   @Test
@@ -112,5 +117,58 @@ class PipelineTemplateServiceTest {
     PipelineTemplate updated = useCase.setEnabled(CLIENT_ID, template.getId().toString(), false);
 
     assertThat(updated.isEnabled()).isFalse();
+  }
+
+  @Test
+  @DisplayName("should return a revision by id and the latest one")
+  void shouldReturnARevisionByIdAndTheLatestOne() {
+    PipelineTemplate template =
+        PipelineTemplate.createTemplate(
+            CLIENT_ID, "Flow", null, List.of("research"), null, "B", null);
+    PipelineTemplateRevision first = template.publish();
+    template.updateDraft("Flow", null, List.of("analyst"), null, "B2");
+    PipelineTemplateRevision second = template.publish();
+    String id = template.getId().toString();
+    when(repository.findByIdAndOwnerId(template.getId(), OWNER)).thenReturn(Optional.of(template));
+
+    assertThat(useCase.getRevision(CLIENT_ID, id, first.getId().toString())).isSameAs(first);
+    assertThat(useCase.getLatestRevision(CLIENT_ID, id)).isSameAs(second);
+    assertThat(first.getOwnerIdValue()).isEqualTo(CLIENT_ID);
+  }
+
+  @Test
+  @DisplayName("should throw when revision missing or template never published")
+  void shouldThrowWhenRevisionMissingOrTemplateNeverPublished() {
+    PipelineTemplate template =
+        PipelineTemplate.createTemplate(
+            CLIENT_ID, "Flow", null, List.of("research"), null, "B", null);
+    String id = template.getId().toString();
+    when(repository.findByIdAndOwnerId(template.getId(), OWNER)).thenReturn(Optional.of(template));
+
+    assertThatThrownBy(
+            () ->
+                useCase.getRevision(
+                    CLIENT_ID, id, PipelineTemplateRevisionId.generateId().toString()))
+        .isInstanceOf(DomainException.class)
+        .hasFieldOrPropertyWithValue("code", "PIPELINE_TEMPLATE_REVISION_NOT_FOUND");
+    assertThatThrownBy(() -> useCase.getLatestRevision(CLIENT_ID, id))
+        .isInstanceOf(DomainException.class)
+        .hasFieldOrPropertyWithValue("code", "PIPELINE_TEMPLATE_REVISION_NOT_FOUND");
+  }
+
+  @Test
+  @DisplayName("should list references through the aggregated query once the template is owned")
+  void shouldListReferencesThroughTheAggregatedQueryOnceTheTemplateIsOwned() {
+    PipelineTemplate template =
+        PipelineTemplate.createTemplate(
+            CLIENT_ID, "Flow", null, List.of("research"), null, "B", null);
+    String id = template.getId().toString();
+    when(repository.findByIdAndOwnerId(template.getId(), OWNER)).thenReturn(Optional.of(template));
+    List<ResourceReference> references =
+        List.of(ResourceReference.createReference("automationSchedule", "s-1"));
+    when(resourceReferenceQuery.list(ResourceReferenceQuery.PIPELINE_TEMPLATE, OWNER, id))
+        .thenReturn(references);
+
+    assertThat(useCase.listReferences(CLIENT_ID, id)).isEqualTo(references);
   }
 }

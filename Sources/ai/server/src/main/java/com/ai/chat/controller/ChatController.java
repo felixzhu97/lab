@@ -8,6 +8,7 @@ import com.ai.chat.controller.dto.HealthResponse;
 import com.ai.chat.controller.dto.MessageInfoResponse;
 import com.ai.chat.controller.dto.SessionResponse;
 import com.ai.chat.controller.dto.WebSourceResponse;
+import com.ai.chat.domain.model.SessionAssemblyId;
 import com.ai.chat.service.ChatService;
 import com.ai.chat.service.SessionHistory;
 import jakarta.servlet.http.HttpServletRequest;
@@ -98,7 +99,13 @@ public class ChatController {
       @Valid @RequestBody(required = false) CreateSessionRequest body,
       HttpServletRequest httpRequest) {
     String title = body == null ? null : body.title();
-    var session = chatService.createSession(title, ownerContext.requireValue(httpRequest));
+    String assemblyId = body == null ? null : body.assemblyId();
+    SessionAssemblyId parsedAssemblyId =
+        assemblyId == null ? null : SessionAssemblyId.parseId(assemblyId);
+    List<String> skillRevisionIds = body == null ? null : body.skillRevisionIds();
+    var session =
+        chatService.createSession(
+            title, ownerContext.requireValue(httpRequest), parsedAssemblyId, skillRevisionIds);
     return ResponseEntity.ok(SessionResponse.createResponse(session));
   }
 

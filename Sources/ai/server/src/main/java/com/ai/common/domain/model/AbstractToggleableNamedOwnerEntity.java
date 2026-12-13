@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Size;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.ColumnDefault;
 
 /** Owner-aware entity with a validated name that can be turned off. */
 @MappedSuperclass
@@ -21,6 +22,7 @@ public abstract class AbstractToggleableNamedOwnerEntity<IdT extends AbstractEmb
   @Column(nullable = false, length = 120)
   protected String name;
 
+  @ColumnDefault("true")
   @Column(nullable = false)
   protected boolean enabled;
 
