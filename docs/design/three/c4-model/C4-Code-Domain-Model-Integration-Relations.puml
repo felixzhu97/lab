@@ -1,0 +1,38 @@
+@startuml C4-Code-Domain-Model-Integration-Relations
+!include ../../../developer/c4-model/style-domain.puml
+
+hide members
+
+title 系统对接关系 — Three
+
+!include ../../c4-model/legend-stereotype-integration.puml
+
+package "探索 Three\nThree" {
+  package "Core Domain\n核心领域" {
+    class SpherePoint as "SpherePoint\n球面点" <<Entity>>
+    class GeoCoord as "GeoCoord\n地理坐标" <<Entity>>
+    class GeographyService as "GeographyService\n地理服务" <<Entity>>
+    class FlightRoute as "FlightRoute\n飞行航线" <<Entity>>
+    class RouteService as "RouteService\n航线服务" <<Entity>>
+    class ThemeId as "ThemeId\n主题标识" <<Entity>>
+    class RouteColor as "RouteColor\n航线颜色" <<Entity>>
+    class ThemeAppearance as "ThemeAppearance\n主题外观" <<Entity>>
+  }
+  package "Integration Config\n对接配置" {
+    class IntegrationConfig as "IntegrationConfig\n对接配置" <<Aggregate Root>>
+  }
+}
+
+package "Vercel" {
+  class vercel_Facade as "Vercel\n对接门面" <<Aggregate Root>>
+}
+
+package "Static Assets" {
+  class assets_Facade as "Static Assets\n对接门面" <<Aggregate Root>>
+}
+
+IntegrationConfig }o--|| SpherePoint : 配置 / configures
+SpherePoint }o..|| vercel_Facade : 对接 / integrate
+SpherePoint }o..|| assets_Facade : 对接 / integrate
+
+@enduml

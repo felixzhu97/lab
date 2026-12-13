@@ -1,0 +1,250 @@
+@startuml C4-Code-Domain-Model-Integration
+!include style-domain.puml
+
+title 系统对接 — lab
+
+!include legend-stereotype-integration.puml
+
+package "lab\n实验室" {
+  package "Integration Config\n对接配置" {
+    class IntegrationConfig as "IntegrationConfig\n对接配置" <<Aggregate Root>> {
+      + 启用 (enabled)
+      + 端点 (endpoint)
+      --
+      + 登记接口() (registerInterface())
+    }
+  }
+  package "Identity & Access\n身份与访问" {
+    class FederatedIdentity as "FederatedIdentity\n联邦身份" <<Entity>> {
+      + 发行方 (issuer)
+      + 主体 (subject)
+    }
+    class OAuthClient as "OAuthClient\nOAuth 客户端" <<Aggregate Root>> {
+      + 客户端标识 (clientId)
+    }
+    class ProvisioningTarget as "ProvisioningTarget\n供给目标" <<Aggregate Root>> {
+      + 端点 (endpoint)
+    }
+  }
+  package "Conversational AI\n对话与智能体" {
+    class ChatSession as "ChatSession\n聊天会话" <<Aggregate Root>> {
+      + 所有者 (ownerId)
+    }
+    class Document as "Document\n文档" <<Aggregate Root>> {
+      + 标题 (title)
+    }
+  }
+  package "Commerce\n电商交易" {
+    class PaymentIntent as "PaymentIntent\n支付意图" <<Aggregate Root>> {
+      + 金额 (amount)
+    }
+  }
+  package "ML Platform\n机器学习平台" {
+    class ModelArtifact as "ModelArtifact\n模型制品" <<Aggregate Root>> {
+      + 名称 (name)
+      + 版本 (version)
+    }
+  }
+  package "Wealth\n财富与投组" {
+    class Instrument as "Instrument\n金融工具" <<Aggregate Root>> {
+      + 代码 (symbol)
+    }
+    class TradeOrder as "TradeOrder\n交易订单" <<Aggregate Root>> {
+      + 方向 (side)
+    }
+  }
+}
+
+' —— 身份与联邦 ——
+package "Google IdP" {
+  class google_idp_Facade as "Google IdP\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "GitHub IdP" {
+  class github_idp_Facade as "GitHub IdP\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "Enterprise IdP\nOkta / Entra" {
+  class enterprise_idp_Facade as "Enterprise IdP\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+' —— 生成式与检索 ——
+package "DeepSeek API" {
+  class deepseek_Facade as "DeepSeek API\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "OpenAI API" {
+  class openai_Facade as "OpenAI API\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "Google AI\nGemini / Vertex" {
+  class google_ai_Facade as "Google AI\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "Serper.dev" {
+  class serper_Facade as "Serper.dev\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "Ollama" {
+  class ollama_Facade as "Ollama\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "Hugging Face Hub" {
+  class hf_Facade as "Hugging Face Hub\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+' —— 商业与行情 ——
+package "Stripe" {
+  class stripe_Facade as "Stripe\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "Market Data" {
+  class market_Facade as "Market Data\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "Ethereum Sepolia" {
+  class eth_Facade as "Ethereum Sepolia\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+' —— 平台与运维 ——
+package "Vercel" {
+  class vercel_Facade as "Vercel\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "Render" {
+  class render_Facade as "Render\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "Datadog" {
+  class datadog_Facade as "Datadog\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "LaunchDarkly" {
+  class launchdarkly_Facade as "LaunchDarkly\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "Resend" {
+  class resend_Facade as "Resend\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+' —— 内部结构 ——
+IntegrationConfig }o--|| FederatedIdentity : 配置 / configures
+IntegrationConfig }o--|| ChatSession : 配置 / configures
+IntegrationConfig }o--|| PaymentIntent : 配置 / configures
+IntegrationConfig }o--|| ModelArtifact : 配置 / configures
+IntegrationConfig }o--|| Instrument : 配置 / configures
+OAuthClient }o..o{ FederatedIdentity : 代表 / acts for
+ProvisioningTarget }o..o{ FederatedIdentity : 供给映射 / map
+
+' —— 跨系统对接 ——
+FederatedIdentity }o..|| google_idp_Facade : OIDC 联邦 / federate
+FederatedIdentity }o..|| github_idp_Facade : OAuth 联邦 / federate
+enterprise_idp_Facade }o..|| ProvisioningTarget : SCIM 2.0 供给 / provision
+OAuthClient }o..|| google_idp_Facade : 授权码 / authorize
+
+ChatSession }o..|| deepseek_Facade : 补全 / complete
+ChatSession }o..|| openai_Facade : 补全 / complete
+ChatSession }o..|| google_ai_Facade : 补全 / complete
+ChatSession }o..|| ollama_Facade : 本地推理 / infer
+Document }o..|| serper_Facade : 检索增强 / search
+Document }o..|| openai_Facade : 嵌入 / embed
+
+PaymentIntent }o..|| stripe_Facade : 收单 / charge
+Instrument }o..|| market_Facade : 行情 / quote
+TradeOrder }o..|| eth_Facade : 链上演示 / rpc
+
+ModelArtifact }o..|| hf_Facade : 拉取权重 / pull
+ModelArtifact }o..|| ollama_Facade : 本地加载 / load
+
+IntegrationConfig }o..|| vercel_Facade : 前端托管 / host
+IntegrationConfig }o..|| render_Facade : 后端托管 / host
+IntegrationConfig }o..|| datadog_Facade : 遥测 / telemetry
+IntegrationConfig }o..|| launchdarkly_Facade : 特性开关 / flag
+IntegrationConfig }o..|| resend_Facade : 事务邮件 / mail
+
+@enduml

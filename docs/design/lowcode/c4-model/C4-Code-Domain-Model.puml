@@ -1,0 +1,41 @@
+@startuml C4-Code-Domain-Model
+!include ../../../developer/c4-model/style-domain.puml
+
+title 领域模型 — Lowcode
+
+!include ../../c4-model/legend-stereotype.puml
+
+package "Core\n核心" {
+  class Page as "Page\n页面" <<Aggregate Root>> {
+    + 标识 (id)
+    --
+    + 行为() (act())
+  }
+  class Component as "Component\n组件" <<Entity>> {
+    + 标识 (id)
+    --
+    + 行为() (act())
+  }
+  class Theme as "Theme\n主题" <<Value Object>> {
+    + 标识 (id)
+    --
+    + 行为() (act())
+  }
+  class Template as "Template\n模板" <<Aggregate Root>> {
+    + 标识 (id)
+    --
+    + 行为() (act())
+  }
+  class DataSource as "DataSource\n数据源" <<Entity>> {
+    + 标识 (id)
+    --
+    + 行为() (act())
+  }
+}
+
+Page ||--o{ Component
+Page }o--o| Theme
+Template }o--o{ Page
+Component }o--o| DataSource
+
+@enduml

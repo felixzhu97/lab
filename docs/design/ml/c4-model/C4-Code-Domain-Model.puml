@@ -1,0 +1,41 @@
+@startuml C4-Code-Domain-Model
+!include ../../../developer/c4-model/style-domain.puml
+
+title 领域模型 — ML
+
+!include ../../c4-model/legend-stereotype.puml
+
+package "Core\n核心" {
+  class ModelArtifact as "ModelArtifact\n模型制品" <<Aggregate Root>> {
+    + 标识 (id)
+    --
+    + 行为() (act())
+  }
+  class TrainingJob as "TrainingJob\n训练任务" <<Aggregate Root>> {
+    + 标识 (id)
+    --
+    + 行为() (act())
+  }
+  class Dataset as "Dataset\n数据集" <<Entity>> {
+    + 标识 (id)
+    --
+    + 行为() (act())
+  }
+  class Endpoint as "Endpoint\n推理端点" <<Aggregate Root>> {
+    + 标识 (id)
+    --
+    + 行为() (act())
+  }
+  class OperatorSession as "OperatorSession\n操作会话" <<Entity>> {
+    + 标识 (id)
+    --
+    + 行为() (act())
+  }
+}
+
+TrainingJob }o--|| Dataset
+TrainingJob }o--o| ModelArtifact
+Endpoint }o--|| ModelArtifact
+OperatorSession }o--o{ TrainingJob
+
+@enduml

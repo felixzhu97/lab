@@ -1,0 +1,71 @@
+@startuml C4-Code-Domain-Model-Zero-Trust-Target-Relations
+!include ../../../../developer/c4-model/style-domain.puml
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+hide members
+
+title 领域模型关系（目标）— 零信任
+
+legend right
+  |= Stereotype |= 中文术语 |
+  | Bounded Context | 限界上下文 |
+  |<#EDE7F6> Aggregate Root | 聚合根 |
+  |<#E8F5E9> Entity | 实体 |
+  |<#FFFFFF> Value Object | 值对象 |
+  |<#E3F2FD> Domain Service | 领域服务 |
+  |<#FFF3E0> Domain Event | 领域事件 |
+  | 跨限界上下文 | 虚线 |
+endlegend
+
+package "Identity & Access\n身份与访问" <<Bounded Context>> {
+  class AccessToken as "AccessToken\n访问令牌" <<Aggregate Root>>
+  class TokenAudience as "TokenAudience\n令牌受众" <<Value Object>>
+  class SenderConstraint as "SenderConstraint\n发送方约束" <<Value Object>>
+  class TokenExchange as "TokenExchange\n令牌交换" <<Aggregate Root>>
+  class DownstreamToken as "DownstreamToken\n下游令牌" <<Entity>>
+  class PolicyEngine as "PolicyEngine\n策略引擎" <<Domain Service>>
+  class AccessDecision as "AccessDecision\n访问决定" <<Value Object>>
+  class TokenIssued as "TokenIssued\n令牌已签发" <<Domain Event>>
+  class TokenRevoked as "TokenRevoked\n令牌已吊销" <<Domain Event>>
+}
+
+package "Resource Access\n资源访问" <<Bounded Context>> {
+  class PolicyEnforcementPoint as "PolicyEnforcementPoint\n策略执行点" <<Aggregate Root>>
+  class AccessRequest as "AccessRequest\n访问请求" <<Value Object>>
+  class AccessEvaluated as "AccessEvaluated\n访问已评估" <<Domain Event>>
+}
+
+package "Audit\n审计" <<Bounded Context>> {
+  class AuditRecord as "AuditRecord\n审计记录" <<Aggregate Root>>
+}
+
+AccessToken --> TokenAudience
+AccessToken --> SenderConstraint
+TokenExchange --> AccessToken
+TokenExchange --> DownstreamToken
+DownstreamToken --> TokenAudience
+PolicyEngine --> AccessDecision
+AccessToken ..> TokenIssued
+AccessToken ..> TokenRevoked
+
+PolicyEnforcementPoint --> AccessRequest
+PolicyEnforcementPoint ..> AccessToken
+PolicyEnforcementPoint ..> AccessDecision
+PolicyEnforcementPoint ..> AccessEvaluated
+
+TokenIssued ..> AuditRecord
+TokenRevoked ..> AuditRecord
+AccessEvaluated ..> AuditRecord
+
+@enduml

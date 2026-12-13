@@ -1,0 +1,48 @@
+@startuml
+!ROUNDED_STYLE=0
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
+!include ../../../developer/c4-model/style.puml
+LAYOUT_WITH_LEGEND()
+title 部署图 — Chat（本地）
+
+Deployment_Node(dev_machine, "开发机", "macOS / Linux") {
+  Deployment_Node(browser, "浏览器", "") {
+    Container(web, "Web / Admin", "Next.js", "http://localhost:4000（Admin :4001）")
+  }
+
+  Deployment_Node(sim, "iOS Simulator", "Xcode") {
+    Container(ios, "Chat iOS", "SwiftUI", "PKCE → IAM；Bearer → :9001")
+  }
+
+  Deployment_Node(jvm, "JVM 进程", "Gradle / Spring Boot") {
+    Container(api, "API 服务", "Spring Boot", "HOST=0.0.0.0 PORT=9001；Socket.IO :9002")
+    Container(iam, "IAM", "Spring Boot", "OIDC Provider :9100")
+  }
+
+  Deployment_Node(node_procs, "Node 进程", "pnpm") {
+    Container(metro, "Expo Metro（可选）", "Expo Go", ":8081")
+  }
+
+  Deployment_Node(data, "数据", "文件") {
+    ContainerDb(h2db, "H2 / Postgres", "JPA + Liquibase", "本地 H2 文件或 DATABASE_URL")
+    Container(uploads, "uploads/", "本地目录", "媒体文件")
+    Container(qdrant_dir, "Qdrant path（可选）", "本地目录", "ml data/ 或 rag 本地 path")
+  }
+
+  Deployment_Node(py_svcs, "ml python_ml（可选）", "venv") {
+    Container(explore_ml, "ML", "FastAPI", "uvicorn main:app :8000；六个模块同一进程")
+  }
+}
+
+Rel(web, api, "REST / Socket.IO", "localhost:9001 / :9002")
+Rel(metro, api, "REST / WS", "localhost:9001 / :9002")
+Rel(ios, iam, "OIDC + PKCE", "localhost:9100")
+Rel(ios, api, "Bearer REST", "localhost:9001")
+Rel(api, iam, "JWKS validate", "localhost:9100")
+Rel(api, h2db, "JPA", "H2 file 或 Postgres")
+Rel(api, uploads, "UPLOAD_DIR")
+Rel(api, explore_ml, "HTTP", "ML_API_URL，可选")
+Rel(explore_ml, qdrant_dir, "RAG path=", "本地")
+
+SHOW_LEGEND()
+@enduml

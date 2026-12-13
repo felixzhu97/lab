@@ -1,0 +1,232 @@
+@startuml C4-Code-Domain-Model-Relations
+!include ../../../developer/c4-model/style-domain.puml
+hide stereotype
+hide circle
+
+title 领域模型关系 — Portfolio
+
+hide members
+
+!include ../../c4-model/legend-stereotype.puml
+
+' ── Domain Kernel ──────────────────────────────────────────
+package "Domain Kernel\n领域内核" as pkg_base {
+  class AbstractEmbeddable as "AbstractEmbeddable\n可嵌入值对象基类" <<Abstract>>
+  class TypedId as "TypedId\n类型化标识" <<Value Object>>
+  class AbstractImmutable as "AbstractImmutable\n不可变实体基类" <<Abstract>>
+  class AbstractEntity as "AbstractEntity\n抽象实体" <<Abstract>>
+  class Money as "Money\n金额" <<Value Object>>
+  class CurrencyCode as "CurrencyCode\n币种" <<Value Object>>
+  class Symbol as "Symbol\n交易代码" <<Value Object>>
+  class Quantity as "Quantity\n数量" <<Value Object>>
+}
+
+AbstractEmbeddable <|-- TypedId
+AbstractImmutable <|-- AbstractEntity
+TypedId }o--|| AbstractImmutable : 嵌入标识 / embedded id
+Money }o--|| CurrencyCode
+
+' ── Auth ───────────────────────────────────────────────────
+package "Auth\n认证" as pkg_auth {
+  class Session as "Session\n会话" <<Entity>>
+  class SessionId as "SessionId\n会话标识" <<Value Object>>
+  class UserCredential as "UserCredential\n用户凭证" <<Entity>>
+  class CredentialId as "CredentialId\n凭证标识" <<Value Object>>
+}
+
+Session }o--|| SessionId
+Session }o--|| CustomerId
+UserCredential }o--|| CredentialId
+UserCredential }o--|| CustomerId
+
+' ── Customer ───────────────────────────────────────────────
+package "Customer\n客户" as pkg_customer {
+  class Customer as "Customer\n客户" <<Aggregate Root>>
+  class CustomerId as "CustomerId\n客户标识" <<Value Object>>
+  enum KycStatus as "KycStatus\nKYC 状态" <<Value Object>>
+}
+
+Customer }o--|| CustomerId
+Customer }o--|| KycStatus
+
+' ── Account ────────────────────────────────────────────────
+package "Account\n账户" as pkg_account {
+  class Account as "Account\n账户" <<Entity>>
+  class AccountId as "AccountId\n账户标识" <<Value Object>>
+  enum AccountType as "AccountType\n账户类型" <<Value Object>>
+  enum AccountStatus as "AccountStatus\n账户状态" <<Value Object>>
+}
+
+Customer ||--o{ Account : 拥有 / owns
+Account }o--|| AccountId
+Account }o--|| CustomerId
+Account }o--|| AccountType
+Account }o--|| AccountStatus
+Account }o--|| CurrencyCode
+
+' ── Preference ─────────────────────────────────────────────
+package "Preference\n偏好" as pkg_pref {
+  class UserPreference as "UserPreference\n用户偏好" <<Entity>>
+  class PreferenceId as "PreferenceId\n偏好标识" <<Value Object>>
+}
+
+Customer ||--o{ UserPreference : 具备 / has
+UserPreference }o--|| PreferenceId
+UserPreference }o--|| CustomerId
+
+' ── Instrument ─────────────────────────────────────────────
+package "Instrument\n标的" as pkg_instrument {
+  class Instrument as "Instrument\n标的" <<Aggregate Root>>
+  class InstrumentId as "InstrumentId\n金融工具标识" <<Value Object>>
+  enum AssetClass as "AssetClass\n资产类别" <<Value Object>>
+}
+
+Instrument }o--|| InstrumentId
+Instrument }o--|| Symbol
+Instrument }o--|| AssetClass
+Instrument }o--|| CurrencyCode
+
+' ── Bond ───────────────────────────────────────────────────
+package "Bond\n债券" as pkg_bond {
+  class Bond as "Bond\n债券" <<Entity>>
+  class BondId as "BondId\n债券标识" <<Value Object>>
+}
+
+Instrument ||--o{ Bond : 扩展为 / extends as
+Bond }o--|| BondId
+Bond }o--|| InstrumentId
+Bond }o--|| Money
+
+' ── Option ─────────────────────────────────────────────────
+package "Option\n期权" as pkg_option {
+  class Option as "Option\n期权" <<Entity>>
+  class OptionId as "OptionId\n期权标识" <<Value Object>>
+  enum OptionType as "OptionType\n期权类型" <<Value Object>>
+}
+
+Instrument ||--o{ Option : 挂牌为 / listed as
+Option }o--|| Instrument : 标的 / underlying
+Option }o--|| OptionId
+Option }o--|| InstrumentId
+Option }o--|| Money
+Option }o--|| OptionType
+
+' ── Market Data ────────────────────────────────────────────
+package "Market Data\n市场数据" as pkg_mkt {
+  class MarketData as "MarketData\n行情数据" <<Entity>>
+  class MarketDataId as "MarketDataId\n行情数据标识" <<Value Object>>
+}
+
+Instrument ||--o{ MarketData : 定价依据 / priced by
+MarketData }o--|| MarketDataId
+MarketData }o--|| InstrumentId
+MarketData }o--|| Money
+
+' ── Portfolio ──────────────────────────────────────────────
+package "Portfolio\n组合" as pkg_pf {
+  class Portfolio as "Portfolio\n组合" <<Aggregate Root>>
+  class PortfolioId as "PortfolioId\n投资组合标识" <<Value Object>>
+  class Position as "Position\n持仓" <<Entity>>
+  class PositionId as "PositionId\n持仓标识" <<Value Object>>
+}
+
+Account ||--o{ Portfolio : 持有 / holds
+Portfolio ||--o{ Position : 包含 / contains
+Portfolio }o--|| PortfolioId
+Portfolio }o--|| AccountId
+Portfolio }o--|| CurrencyCode
+Position }o--|| PositionId
+Position }o--|| PortfolioId
+Position }o--|| InstrumentId
+Position }o--|| Quantity
+Position }o--|| Money
+
+' ── Watchlist ──────────────────────────────────────────────
+package "Watchlist\n自选" as pkg_wl {
+  class Watchlist as "Watchlist\n自选" <<Aggregate Root>>
+  class WatchlistId as "WatchlistId\n自选列表标识" <<Value Object>>
+  class WatchlistItem as "WatchlistItem\n自选条目" <<Entity>>
+  class WatchlistItemId as "WatchlistItemId\n自选条目标识" <<Value Object>>
+}
+
+Customer ||--o{ Watchlist : 关注 / follows
+Watchlist ||--o{ WatchlistItem : 包含 / contains
+Watchlist }o--|| WatchlistId
+Watchlist }o--|| CustomerId
+WatchlistItem }o--|| WatchlistItemId
+WatchlistItem }o--|| WatchlistId
+WatchlistItem }o--|| InstrumentId
+
+' ── Order ──────────────────────────────────────────────────
+package "Order\n交易" as pkg_order {
+  class Order as "Order\n委托" <<Aggregate Root>>
+  class OrderId as "OrderId\n订单标识" <<Value Object>>
+  enum OrderSide as "OrderSide\n委托方向" <<Value Object>>
+  enum OrderType as "OrderType\n委托类型" <<Value Object>>
+  enum OrderStatus as "OrderStatus\n委托状态" <<Value Object>>
+}
+
+Account ||--o{ Order : 下达 / places
+Order }o--|| OrderId
+Order }o--|| AccountId
+Order }o--|| InstrumentId
+Order }o--|| OrderSide
+Order }o--|| Quantity
+Order }o--|| OrderType
+Order }o--|| OrderStatus
+
+' ── Trade ──────────────────────────────────────────────────
+package "Trade\n成交" as pkg_trade {
+  class Trade as "Trade\n成交" <<Entity>>
+  class TradeId as "TradeId\n成交标识" <<Value Object>>
+}
+
+Order ||--o{ Trade : 成交 / fills
+Trade }o--|| TradeId
+Trade }o--|| OrderId
+Trade }o--|| Quantity
+Trade }o--|| Money
+
+' ── Payment ────────────────────────────────────────────────
+package "Payment\n支付" as pkg_payment {
+  class Payment as "Payment\n支付" <<Entity>>
+  class PaymentId as "PaymentId\n支付标识" <<Value Object>>
+  enum PaymentStatus as "PaymentStatus\n支付状态" <<Value Object>>
+}
+
+Account ||--o{ Payment : 资金 / funds
+Payment }o--|| PaymentId
+Payment }o--|| AccountId
+Payment }o--|| Money
+Payment }o--|| PaymentStatus
+
+' ── Cash Transaction ───────────────────────────────────────
+package "Cash Transaction\n资金流水" as pkg_cash {
+  class CashTransaction as "CashTransaction\n资金流水" <<Entity>>
+  class CashTransactionId as "CashTransactionId\n资金流水标识" <<Value Object>>
+  enum CashTxnType as "CashTxnType\n流水类型" <<Value Object>>
+  enum CashTxnStatus as "CashTxnStatus\n流水状态" <<Value Object>>
+}
+
+Account ||--o{ CashTransaction : 台账 / ledger
+CashTransaction }o--|| CashTransactionId
+CashTransaction }o--|| AccountId
+CashTransaction }o--|| CashTxnType
+CashTransaction }o--|| Money
+CashTransaction }o--|| CashTxnStatus
+
+' ── Settlement ─────────────────────────────────────────────
+package "Settlement\n清算" as pkg_settlement {
+  class Settlement as "Settlement\n清算" <<Entity>>
+  class SettlementId as "SettlementId\n结算标识" <<Value Object>>
+  enum SettlementStatus as "SettlementStatus\n清算状态" <<Value Object>>
+}
+
+Trade ||--o{ Settlement : 清算依据 / settled by
+Payment ||--o{ Settlement : 清算 / settles
+Settlement }o--|| SettlementId
+Settlement }o--|| TradeId
+Settlement }o--|| PaymentId
+Settlement }o--|| SettlementStatus
+
+@enduml

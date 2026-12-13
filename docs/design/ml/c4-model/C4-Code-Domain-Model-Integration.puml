@@ -1,0 +1,118 @@
+@startuml C4-Code-Domain-Model-Integration
+!include ../../../developer/c4-model/style-domain.puml
+
+title 系统对接 — ML
+
+!include ../../c4-model/legend-stereotype-integration.puml
+
+package "探索 ML\nML" {
+  package "Core Domain\n核心领域" {
+    class ModelArtifact as "ModelArtifact\n模型制品" <<Entity>> {
+      + 标识 (id)
+    }
+    class TrainingJob as "TrainingJob\n训练任务" <<Entity>> {
+      + 标识 (id)
+    }
+    class Dataset as "Dataset\n数据集" <<Entity>> {
+      + 标识 (id)
+    }
+    class Endpoint as "Endpoint\n推理端点" <<Entity>> {
+      + 标识 (id)
+    }
+    class OperatorSession as "OperatorSession\n操作会话" <<Entity>> {
+      + 标识 (id)
+    }
+  }
+  package "Integration Config\n对接配置" {
+    class IntegrationConfig as "IntegrationConfig\n对接配置" <<Aggregate Root>> {
+      + 启用 (enabled)
+      + 端点 (endpoint)
+      --
+      + 登记接口() (registerInterface())
+    }
+  }
+}
+
+package "Sibling API" {
+  class sibling_api_Facade as "Sibling API\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "Qdrant" {
+  class vector_db_Facade as "Qdrant\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "Ollama / OpenAI" {
+  class llm_Facade as "Ollama / OpenAI\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "Rerank sidecar" {
+  class reranker_Facade as "Rerank sidecar\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "Content API" {
+  class content_api_Facade as "Content API\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "Postgres / Redis / Cassandra" {
+  class rec_stores_Facade as "Postgres / Redis / Cassandra\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "Local model weights" {
+  class weights_Facade as "Local model weights\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+package "Hugging Face Hub" {
+  class hub_Facade as "Hugging Face Hub\n对接门面" <<Aggregate Root>> {
+    + 系统名 (systemName)
+    + 协议 (protocol)
+    --
+    + 调用() (invoke())
+  }
+}
+
+IntegrationConfig }o--|| ModelArtifact : 配置 / configures
+ModelArtifact }o..|| sibling_api_Facade : 对接 / integrate
+ModelArtifact }o..|| vector_db_Facade : 对接 / integrate
+ModelArtifact }o..|| llm_Facade : 对接 / integrate
+ModelArtifact }o..|| reranker_Facade : 对接 / integrate
+ModelArtifact }o..|| content_api_Facade : 对接 / integrate
+ModelArtifact }o..|| rec_stores_Facade : 对接 / integrate
+ModelArtifact }o..|| weights_Facade : 对接 / integrate
+ModelArtifact }o..|| hub_Facade : 对接 / integrate
+
+@enduml

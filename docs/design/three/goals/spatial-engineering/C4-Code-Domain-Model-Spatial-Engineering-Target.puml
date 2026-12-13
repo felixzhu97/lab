@@ -1,0 +1,91 @@
+@startuml C4-Code-Domain-Model-Spatial-Engineering-Target
+!include ../../../../developer/c4-model/style-domain.puml
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+
+title 领域模型（目标）— 空间工程
+
+legend right
+  |= Stereotype |= 中文术语 |
+  | Bounded Context | 限界上下文 |
+  |<#EDE7F6> Aggregate Root | 聚合根 |
+  |<#E8F5E9> Entity | 实体 |
+  |<#FFFFFF> Value Object | 值对象 |
+  |<#FFF3E0> Domain Event | 领域事件 |
+  | 跨限界上下文 | 虚线 |
+endlegend
+
+package "SE Visualization\n工程可视化" <<Bounded Context>> {
+  class ProjectionKind as "ProjectionKind\n视图种类" <<Value Object>> {
+    + 基础设施 (infra)
+    + 领域 (domain)
+    + 应用生成 (appGenerate)
+  }
+  class EngineeringScene as "EngineeringScene\n工程场景" <<Aggregate Root>> {
+    + 修订号 (revision)
+    + 当前视图 (projection)
+    --
+    + 应用操作() (applyOps())
+    + 切换视图() (switchProjection())
+    + 请求生成() (requestGenerate())
+  }
+  class SceneOp as "SceneOp\n场景操作" <<Value Object>> {
+    + 种类 (kind)
+    + 载荷 (payload)
+  }
+  class SceneNode as "SceneNode\n场景节点" <<Entity>> {
+    + 节点标识 (nodeId)
+    + 语义标签 (semanticTag)
+  }
+  class SceneEdge as "SceneEdge\n场景边" <<Entity>> {
+    + 边种类 (kind)
+    + 跨限界上下文 (crossContext)
+  }
+  class DomainIntent as "DomainIntent\n领域意图" <<Value Object>> {
+    + 限界上下文名 (boundedContext)
+    + 聚合名 (aggregateName)
+  }
+  class GenerateRequest as "GenerateRequest\n生成请求" <<Value Object>> {
+    + 种类 (kind)
+  }
+  class ApplicationSkeletonExported as "ApplicationSkeletonExported\n应用骨架已导出" <<Domain Event>> {
+    + 路径列表 (paths)
+  }
+}
+
+package "Living Docs\n活文档" <<Bounded Context>> {
+  class C4Assertion as "C4Assertion\nC4 断言" <<Entity>> {
+    + 图标识 (diagramId)
+  }
+}
+
+package "Runtime Topology\n运行拓扑" <<Bounded Context>> {
+  class ServiceDescriptor as "ServiceDescriptor\n服务描述" <<Entity>> {
+    + 名称 (name)
+    + 端口 (port)
+    + 健康 (health)
+  }
+}
+
+EngineeringScene --> ProjectionKind
+EngineeringScene "1" *-- "0..*" SceneOp
+EngineeringScene "1" *-- "0..*" SceneNode
+EngineeringScene "1" *-- "0..*" SceneEdge
+SceneNode --> DomainIntent : 可选标注
+EngineeringScene ..> GenerateRequest : 反向生成时
+EngineeringScene ..> ApplicationSkeletonExported : 发布
+EngineeringScene ..> C4Assertion : 对照
+SceneNode ..> ServiceDescriptor : 基础设施视图
+
+@enduml
