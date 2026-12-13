@@ -15,11 +15,11 @@
 
 凡 PlantUML 图：连线一律正交，禁止曲线。样式入口：
 [`c4-model/style-domain.puml`](developer/c4-model/style-domain.puml)（领域乌鸦脚）与
-[`c4-model/style.puml`](developer/c4-model/style.puml)（结构 C4：c4model.com / Structurizr default）。迁移验收见 [migrations/](developer/migrations/)。动态图命名
-`C4-Dynamic-<Scenario>.puml`，置于各产品 `c4-model/dynamics/`。
+[`c4-model/style.puml`](developer/c4-model/style.puml)（结构 C4：c4model.com / Structurizr default）。迁移验收见 [migrations/](developer/migrations/)。时序图为 RFC 风格 ASCII，各产品一份 `sequence.md`，置于各产品 `dynamics/`。规划见 [Sequence-Diagram-Plan.md](developer/c4-model/Sequence-Diagram-Plan.md)。
 
 ## 总览
 
+- **全局术语** — [Glossary.md](Glossary.md)：跨产品统一语言
 - **工作区总览** — [developer/c4-model/](developer/c4-model/)：外部系统 · 内部系统 · 限界上下文 · 领域模型（现行）
 - **产品分册** — [design/](design/)：八个产品分册与目标态（`Goals.md`）
 - **目标 / Goals** — [Goals.md](design/Goals.md)：目标态索引；细节在各产品 `goals/`
@@ -46,8 +46,9 @@ docs/
 │   └── {product}/
 │       ├── Glossary.md
 │       ├── References.md
+│       ├── dynamics/
+│       │   └── sequence.md       # RFC 风格 ASCII 时序
 │       ├── c4-model/
-│       │   └── dynamics/         # C4-Dynamic-<Scenario>.puml
 │       └── goals/                # 可选目标态
 └── developer/                    # 工作区横切
     ├── References.md

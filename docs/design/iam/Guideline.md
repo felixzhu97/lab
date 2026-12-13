@@ -220,7 +220,7 @@ sign-in, send the user to `/sign-in/verify` and expose factor availability via
 `/api/login/mfa-options`. Prefer Passkeys when enrolled; keep OTT and TOTP as
 alternate second factors. Same assurance bar as Apple Account two-factor and
 GitHub org-required 2FA. Preferred Terms: [Glossary](./Glossary.md). Sequence:
-[C4-Dynamic-Sso-Login](./c4-model/dynamics/C4-Dynamic-Sso-Login.puml). See
+[sequence](./dynamics/sequence.md) (Sso-Login). See
 [Spring Security MFA](https://docs.spring.io/spring-security/reference/servlet/authentication/mfa.html),
 [One-Time Token Login](https://docs.spring.io/spring-security/reference/servlet/authentication/onetimetoken.html),
 [Passkeys](https://docs.spring.io/spring-security/reference/servlet/authentication/passkeys.html),
