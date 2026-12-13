@@ -261,16 +261,31 @@ package "Pipeline\n工作流画布" as pkg_pipeline {
     +buildLinearPipeline()
     +composeFirstMessage(scheduleBrief)
   }
-  class CustomAgent as "CustomAgent\n自定义 Agent" <<Entity>> {
-    +id: CustomAgentId
+  class AgentProfile as "AgentProfile\nAgent 画像" <<Aggregate Root>> {
+    +id: AgentProfileId
     +agentType: String
+    +systemPrompt: String
     --
+    +{static} createAgent(...)
+    +updateDraft(name, description, systemPrompt, tools)
+    +publish(): AgentProfileRevision
+    +findRevision(revisionId)
+    +findLatestRevision()
     +hasAgentType(agentType)
     +buildAgentDefinition()
   }
+  class AgentProfileRevision as "AgentProfileRevision\n画像修订" <<Entity>> {
+    +id: AgentProfileRevisionId
+    +ownerId: OwnerId
+    +version: int
+    +systemPrompt: String
+    +tools: List
+    --
+    +{static} fromDraft(ownerId, version, ...)
+  }
   interface PipelineTemplateRepository as "PipelineTemplateRepository\n工作流模版仓储" <<Interface>> {
   }
-  interface CustomAgentRepository as "CustomAgentRepository\n自定义 Agent 仓储" <<Interface>> {
+  interface AgentProfileRepository as "AgentProfileRepository\nAgent 画像仓储" <<Interface>> {
     +findAllByOwnerIdAndEnabledTrueOrderByNameAsc(ownerId)
   }
   interface AgentRegistry as "AgentRegistry\nAgent 注册表" <<Interface>> {
@@ -344,7 +359,7 @@ package "Automation\n定时自动化" as pkg_automation {
     @DynamicUpdate
     +id: ScheduleId
     +timing: ScheduleTiming
-    +pipelineTemplateId: PipelineTemplateId
+    +pipelineTemplateRevisionId: PipelineTemplateRevisionId
     +enabled: boolean
     --
     +{static} create(...)
@@ -573,9 +588,10 @@ AbstractOwnerAwareEntity <|-- ChatSession : 仅元数据 / metadata only
 AbstractOwnerAwareEntity <|-- RagDocument
 AbstractToggleableDescribedOwnerEntity <|-- Skill
 AbstractToggleableDescribedOwnerEntity <|-- PipelineTemplate
-AbstractToggleableDescribedOwnerEntity <|-- CustomAgent
+AbstractToggleableDescribedOwnerEntity <|-- AgentProfile
 AbstractToggleableNamedOwnerEntity <|-- AutomationSchedule
 AbstractOwnerAwareImmutable <|-- AutomationRun
+AbstractOwnerAwareImmutable <|-- AgentProfileRevision
 AbstractEntity <|-- Account
 AbstractOwnerAwareImmutable <|-- AiInvocationEvent
 
@@ -587,7 +603,7 @@ RagDocument }o..|| OwnerId : 归属 / owned by
 Skill }o..|| OwnerId : 归属 / owned by
 Account }o..|| OwnerId : 关联浏览器 / links browser
 AiInvocationEvent }o..|| OwnerId : 归因于 / attributed to
-AutomationSchedule }o..|| PipelineTemplate : 按模版标识 / by id (PipelineTemplateId)
+AutomationSchedule }o..|| PipelineTemplate : 钉模版修订 / pins revision (PipelineTemplateRevisionId)
 AiInvocationEvent }o--|| Latency
 AiInvocationEvent }o--|| ErrorSummary
 AiInvocationEvent }o--|| TokenUsage
@@ -595,7 +611,8 @@ AiInvocationCompletedEvent }o..|| AiInvocationEvent : 记录为 / recorded as
 AiInvocationFailedEvent }o..|| AiInvocationEvent : 记录为 / recorded as
 ChatSessionsErasedEvent }o..|| AiInvocationEvent : 按会话删除 / deletes by session
 PipelineTemplate }o..|| AgentPipeline : 构建线性流水线 / builds linear
-CustomAgent }o..|| AgentDefinition : 覆盖内置 / overrides builtin
+AgentProfile ||--o{ AgentProfileRevision
+AgentProfile }o..|| AgentDefinition : 投影为定义 / projects to definition
 AgentRun }o..|| AgentDefinition : 调用工作者 / invokes worker
 A2aTask }o..|| AgentRun : 映射单次运行 / maps one run
 AgentCard ||--o{ A2aSkill

@@ -43,6 +43,7 @@ AbstractOwnerAwareImmutable }o--|| OwnerId
 ' ── chat ───────────────────────────────────────────────────
 package "Chat\n对话" as pkg_chat {
   class ChatSession as "ChatSession\n聊天会话" <<Aggregate Root>>
+  class SessionAssembly as "SessionAssembly\n会话装配" <<Aggregate Root>>
   class SessionTitle as "SessionTitle\n会话标题" <<Value Object>>
   class ChatMessage as "ChatMessage\n聊天消息" <<Entity>>
   enum MessageRole as "MessageRole\n消息角色" <<Value Object>>
@@ -73,13 +74,16 @@ ScoredChunk }o--|| DocumentChunk
 
 ' ── pipeline + skill ───────────────────────────────────────
 package "Pipeline\n工作流画布" as pkg_pipeline {
-  class AgentPipeline as "AgentPipeline\n工作流流水线" <<Aggregate Root>>
-  class AgentDefinition as "AgentDefinition\nAgent 定义" <<Entity>>
+  class AgentPipeline as "AgentPipeline\n工作流流水线" <<Value Object>>
+  class AgentDefinition as "AgentDefinition\nAgent 定义" <<Value Object>>
   class PipelineNode as "PipelineNode\n流水线节点" <<Value Object>>
-  class PipelineTemplate as "PipelineTemplate\n工作流模版" <<Entity>>
-  class CustomAgent as "CustomAgent\n自定义 Agent" <<Entity>>
+  class PipelineTemplate as "PipelineTemplate\n工作流模版" <<Aggregate Root>>
+  class PipelineTemplateRevision as "PipelineTemplateRevision\n模版修订" <<Entity>>
+  class AgentProfile as "AgentProfile\nAgent 画像" <<Aggregate Root>>
+  class AgentProfileRevision as "AgentProfileRevision\n画像修订" <<Entity>>
+  class PipelineRun as "PipelineRun\n流水线运行" <<Aggregate Root>>
   interface PipelineTemplateRepository as "PipelineTemplateRepository\n工作流模版仓储" <<Interface>>
-  interface CustomAgentRepository as "CustomAgentRepository\n自定义 Agent 仓储" <<Interface>>
+  interface AgentProfileRepository as "AgentProfileRepository\nAgent 画像仓储" <<Interface>>
   interface AgentRegistry as "AgentRegistry\nAgent 注册表" <<Interface>>
 }
 
@@ -96,6 +100,7 @@ package "A2A\nAgent2Agent" as pkg_a2a {
 
 package "Skill\n技能" as pkg_skill {
   class Skill as "Skill\n技能" <<Aggregate Root>>
+  class SkillRevision as "SkillRevision\n技能修订" <<Entity>>
   interface SkillRepository as "SkillRepository\n技能仓储" <<Interface>>
 }
 
@@ -165,9 +170,13 @@ AbstractOwnerAwareEntity <|-- ChatSession : 仅元数据 / metadata only
 AbstractOwnerAwareEntity <|-- RagDocument
 AbstractToggleableDescribedOwnerEntity <|-- Skill
 AbstractToggleableDescribedOwnerEntity <|-- PipelineTemplate
-AbstractToggleableDescribedOwnerEntity <|-- CustomAgent
+AbstractToggleableDescribedOwnerEntity <|-- AgentProfile
 AbstractToggleableNamedOwnerEntity <|-- AutomationSchedule
 AbstractOwnerAwareImmutable <|-- AutomationRun
+AbstractOwnerAwareImmutable <|-- SkillRevision
+AbstractOwnerAwareImmutable <|-- PipelineTemplateRevision
+AbstractOwnerAwareImmutable <|-- AgentProfileRevision
+AbstractOwnerAwareImmutable <|-- SessionAssembly
 AbstractEntity <|-- Account
 AbstractOwnerAwareImmutable <|-- AiInvocationEvent
 
@@ -179,7 +188,14 @@ RagDocument }o..|| OwnerId : 归属 / owned by
 Skill }o..|| OwnerId : 归属 / owned by
 Account }o..|| OwnerId : 关联浏览器 / links browser
 AiInvocationEvent }o..|| OwnerId : 归因于 / attributed to
-AutomationSchedule }o..|| PipelineTemplate : 按模版标识 / by id (PipelineTemplateId)
+AutomationSchedule }o..|| PipelineTemplateRevision : 钉修订 / pins revision
+Skill ||--o{ SkillRevision
+AgentProfile ||--o{ AgentProfileRevision
+PipelineTemplate ||--o{ PipelineTemplateRevision
+SessionAssembly ..> SkillRevision : skillRevisionId
+SessionAssembly ..> AgentProfileRevision : agentProfileRevisionId
+ChatSession ..> SessionAssembly : assemblyId
+PipelineRun ..> PipelineTemplateRevision : revisionId
 AiInvocationEvent }o--|| Latency
 AiInvocationEvent }o--|| ErrorSummary
 AiInvocationEvent }o--|| TokenUsage
@@ -187,7 +203,7 @@ AiInvocationCompletedEvent }o..|| AiInvocationEvent : 记录为 / recorded as
 AiInvocationFailedEvent }o..|| AiInvocationEvent : 记录为 / recorded as
 ChatSessionsErasedEvent }o..|| AiInvocationEvent : 按会话删除 / deletes by session
 PipelineTemplate }o..|| AgentPipeline : 构建线性流水线 / builds linear
-CustomAgent }o..|| AgentDefinition : 覆盖内置 / overrides builtin
+AgentProfile }o..|| AgentDefinition : 投影为定义 / projects to definition
 AgentRun }o..|| AgentDefinition : 调用工作者 / invokes worker
 A2aTask }o..|| AgentRun : 映射单次运行 / maps one run
 AgentCard ||--o{ A2aSkill
