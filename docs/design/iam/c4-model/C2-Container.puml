@@ -1,16 +1,16 @@
 @startuml C2-Container
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
 !include ../../../developer/c4-model/style.puml
 
-title 容器图 — IAM
+title 容器图 Container Diagram — IAM
 
-Person(end_user, "End User", "SSO into business apps (web or iOS)")
-Person(admin, "IAM Administrator", "Console operations")
-Person(developer, "App Developer", "Integration & debugging")
+Person(end_user, "End User（终端用户）", "SSO into business apps (web or iOS)")
+Person(admin, "IAM Administrator（IAM 管理员）", "Console operations")
+Person(developer, "App Developer（应用开发者）", "Integration & debugging")
 
 System_Boundary(explore_iam, "IAM") {
-    Container(iam_app, "IAM Application", "Spring Boot 4.1 / Java 25 + Angular 22 SPA", "Single deployable :9100 — Console static + REST + OIDC Provider (SAS)\nSeed public clients: ai-ios / chat-ios (PKCE required)\nAccess + ID tokens carry email/profile claims\nSCIM 2.0 server /scim/v2 + outbound SCIM push (Spring Modulith events)")
+    Container(iam_app, "IAM Application（IAM 应用）", "Spring Boot 4.1 / Java 25 + Angular 22 SPA", "Single deployable :9100 — Console static + REST + OIDC Provider (SAS)\nSeed public clients: ai-ios / chat-ios (PKCE required)\nAccess + ID tokens carry email/profile claims\nSCIM 2.0 server /scim/v2 + outbound SCIM push (Spring Modulith events)")
     ContainerDb(metadata_db, "Metadata Database", "H2 (local) / PostgreSQL (target)", "Users, groups, roles, policies, clients, signing keys, audit\nprovisioning targets, provisioned accounts, event publications")
 }
 

@@ -7,7 +7,7 @@ hide members
 
 title 系统对接关系 — AI
 
-!include ../../c4-model/legend-stereotype-integration.puml
+!include ../../../developer/c4-model/legend-stereotype-integration.puml
 
 package "探索 AI\nAI" {
   package "Core Domain\n核心领域" {

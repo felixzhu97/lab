@@ -1,73 +1,73 @@
 @startuml C3-Component
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
 !include ../../../developer/c4-model/style.puml
 
-title 组件图 — IAM
+title 组件图 Component Diagram — IAM
 
 Container_Boundary(iam_app, "IAM Application (Spring Boot :9100)") {
 
     Container_Boundary(console, "IAM Console") {
-        Component(console_shell, "App Shell", "Angular 22", "Routes: home, clients, login, verify, security/totp")
-        Component(clients_ui, "OAuth Clients UI", "Angular", "/oauth-clients list + create wizard")
-        Component(login_ui, "Login / MFA UI", "Angular", "/sign-in · /sign-in/verify · OTT · TOTP · Passkey")
-        Component(totp_enroll_ui, "TOTP Enroll UI", "Angular", "/security/totp QR + confirm")
-        Component(http_client, "HTTP Client", "Angular HttpClient", "REST + CSRF (X-XSRF-TOKEN)")
+        Component(console_shell, "App Shell（应用外壳）", "Angular 22", "Routes: home, clients, login, verify, security/totp")
+        Component(clients_ui, "OAuth Clients UI（OAuth 客户端界面）", "Angular", "/oauth-clients list + create wizard")
+        Component(login_ui, "Login / MFA UI（登录/多因子界面）", "Angular", "/sign-in · /sign-in/verify · OTT · TOTP · Passkey")
+        Component(totp_enroll_ui, "TOTP Enroll UI（TOTP 注册界面）", "Angular", "/security/totp QR + confirm")
+        Component(http_client, "HTTP Client（HTTP 客户端）", "Angular HttpClient", "REST + CSRF (X-XSRF-TOKEN)")
     }
 
     Container_Boundary(identity, "Identity Module") {
-        Component(user_ctrl, "UserController", "controller", "/api/v1/users")
-        Component(group_ctrl, "GroupController", "controller", "/api/v1/groups")
-        Component(role_ctrl, "RoleController", "controller", "/api/v1/roles")
-        Component(login_ctx, "LoginContextController", "controller", "/api/login · /mfa-options")
-        Component(totp_ctrl, "TotpController", "controller", "/api/v1/totp enroll/status")
-        Component(totp_challenge, "TotpChallengeController", "controller", "POST /login/totp → FACTOR_TOTP")
-        Component(identity_svc, "Identity Services", "service", "UserService / GroupService / RoleService / TotpService")
-        Component(identity_dom, "Identity Domain", "domain", "User, Group, Role, RoleBinding, TotpCredential")
-        Component(identity_infra, "Identity Infra", "infra", "JPA, WebSecurityConfig MFA factors, WebAuthn JDBC")
+        Component(user_ctrl, "User API（用户）", "Spring MVC", "/api/v1/users")
+        Component(group_ctrl, "Group API（组）", "Spring MVC", "/api/v1/groups")
+        Component(role_ctrl, "Role API（角色）", "Spring MVC", "/api/v1/roles")
+        Component(login_ctx, "Login API（登录）", "Spring MVC", "/api/login · /mfa-options")
+        Component(totp_ctrl, "TOTP API", "Spring MVC", "/api/v1/totp enroll/status")
+        Component(totp_challenge, "TOTP Challenge API（TOTP 验证）", "Spring MVC", "POST /login/totp → FACTOR_TOTP")
+        Component(identity_svc, "Identity Component（身份组件）", "Spring Bean", "UserService / GroupService / RoleService / TotpService")
+        Component(identity_dom, "Identity Domain Model（身份领域模型）", "Spring Bean", "User, Group, Role, RoleBinding, TotpCredential")
+        Component(identity_infra, "Identity Repository（身份仓储）", "Spring Bean", "JPA, WebSecurityConfig MFA factors, WebAuthn JDBC")
     }
 
     Container_Boundary(policy, "Policy Module") {
-        Component(policy_ctrl, "PolicyController", "controller", "/api/v1/allowPolicies")
-        Component(perm_ctrl, "PermissionController", "controller", "/api/v1/permissions")
-        Component(policy_svc, "PolicyService", "service", "Create allow policy / binding / evaluate")
-        Component(policy_dom, "Policy Domain", "domain", "AllowPolicy, Permission, PolicyEngine")
-        Component(policy_infra, "Policy Infra", "infra", "JpaPolicyRepository, converters")
+        Component(policy_ctrl, "Policy API（策略）", "Spring MVC", "/api/v1/allowPolicies")
+        Component(perm_ctrl, "Permission API（权限）", "Spring MVC", "/api/v1/permissions")
+        Component(policy_svc, "Policy Component（策略组件）", "Spring Bean", "Create allow policy / binding / evaluate")
+        Component(policy_dom, "Policy Domain Model（策略领域模型）", "Spring Bean", "AllowPolicy, Permission, PolicyEngine")
+        Component(policy_infra, "Policy Repository（策略仓储）", "Spring Bean", "JpaPolicyRepository, converters")
     }
 
     Container_Boundary(sts, "Short-lived credentials Module") {
-        Component(sts_ctrl, "StsController", "controller", "/api/v1/shortLivedCredentials")
-        Component(sts_svc, "ShortLivedCredentialService", "service", "Temporary JWT")
-        Component(sts_dom, "Short-lived credentials Domain", "domain", "ShortLivedCredential")
-        Component(sts_infra, "Short-lived credentials Infra", "infra", "JpaShortLivedCredentialRepository")
+        Component(sts_ctrl, "STS API", "Spring MVC", "/api/v1/shortLivedCredentials")
+        Component(sts_svc, "STS Component（STS 组件）", "Spring Bean", "Temporary JWT")
+        Component(sts_dom, "STS Domain Model（STS 领域模型）", "Spring Bean", "ShortLivedCredential")
+        Component(sts_infra, "STS Repository（STS 仓储）", "Spring Bean", "JpaShortLivedCredentialRepository")
     }
 
     Container_Boundary(federation, "Federation Module") {
-        Component(fed_ctrl, "OAuthClientController", "controller", "/api/v1/oauthClients")
-        Component(fed_svc, "Federation Services", "service", "OAuthClientService / FederationLinkService\nhandleUserDeletionRequestedEvent removes links")
-        Component(fed_dom, "Federation Domain", "domain", "OAuthClient, FederatedIdentity")
-        Component(fed_infra, "Federation Infra", "infra", "SAS config, JWK persistence,\nFederatedLoginService (OAuth2UserService)")
+        Component(fed_ctrl, "OAuth Client API（OAuth 客户端）", "Spring MVC", "/api/v1/oauthClients")
+        Component(fed_svc, "Federation Component（联邦组件）", "Spring Bean", "OAuthClientService / FederationLinkService\nhandleUserDeletionRequestedEvent removes links")
+        Component(fed_dom, "Federation Domain Model（联邦领域模型）", "Spring Bean", "OAuthClient, FederatedIdentity")
+        Component(fed_infra, "Federation Repository（联邦仓储）", "Spring Bean", "SAS config, JWK persistence,\nFederatedLoginService (OAuth2UserService)")
     }
 
     Container_Boundary(scim, "SCIM Module") {
-        Component(scim_ctrl, "SCIM Controllers", "controller", "/scim/v2/Users · Groups · discovery\napplication/scim+json, ETag / If-Match")
-        Component(scim_prov_svc, "ScimProvisioningService", "service", "Inbound create / replace / PATCH / delete")
-        Component(scim_push, "ScimPushListener + ScimPushService", "service", "@ApplicationModuleListener → idempotent push")
-        Component(scim_dom, "SCIM Domain", "domain", "ProvisioningTarget, ProvisionedAccount, ScimTargetGateway")
-        Component(scim_infra, "SCIM Infra", "infra", "ScimSecurityConfig (write:iam_scim),\nScimTargetClient (RestClient + OAuth2 client_credentials, @Retryable)")
-        Component(scim_shared, "shared/provisioning", "library", "SCIM JSON converter, filter translator,\nmeta / ETag, error bodies, provisioning contract")
+        Component(scim_ctrl, "SCIM API", "Spring MVC", "/scim/v2/Users · Groups · discovery\napplication/scim+json, ETag / If-Match")
+        Component(scim_prov_svc, "SCIM Provisioning Component（SCIM 开通组件）", "Spring Bean", "Inbound create / replace / PATCH / delete")
+        Component(scim_push, "SCIM Push Component（SCIM 推送组件）", "Spring Bean", "@ApplicationModuleListener → idempotent push")
+        Component(scim_dom, "SCIM Domain Model（SCIM 领域模型）", "Spring Bean", "ProvisioningTarget, ProvisionedAccount, ScimTargetGateway")
+        Component(scim_infra, "SCIM Repository（SCIM 仓储）", "Spring Bean", "ScimSecurityConfig (write:iam_scim),\nScimTargetClient (RestClient + OAuth2 client_credentials, @Retryable)")
+        Component(scim_shared, "shared/provisioning（共享开通）", "library", "SCIM JSON converter, filter translator,\nmeta / ETag, error bodies, provisioning contract")
     }
 
     Container_Boundary(audit, "Audit Module") {
-        Component(audit_ctrl, "AuditController", "controller", "/api/v1/adminActivities")
-        Component(audit_svc, "AdminActivityRecorder + AuditService", "service", "@EventListener handleXxxEvent (sync, same tx)\n→ AdminActivity + DataAccessLog")
-        Component(audit_dom, "Audit Domain", "domain", "AdminActivity, DataAccessLog")
-        Component(audit_infra, "Audit Infra", "infra", "JpaAuditRepository, auth listener")
+        Component(audit_ctrl, "Audit API（审计）", "Spring MVC", "/api/v1/adminActivities")
+        Component(audit_svc, "Audit Component（审计组件）", "Spring Bean", "@EventListener handleXxxEvent (sync, same tx)\n→ AdminActivity + DataAccessLog")
+        Component(audit_dom, "Audit Domain Model（审计领域模型）", "Spring Bean", "AdminActivity, DataAccessLog")
+        Component(audit_infra, "Audit Repository（审计仓储）", "Spring Bean", "JpaAuditRepository, auth listener")
     }
 
     Container_Boundary(common, "Common") {
-        Component(common_sec, "Method Security", "security", "@PreAuthorize, SecurityRoles")
-        Component(common_vo, "Shared model VOs", "domain.model", "ResourceName, Permission, Resource, Effect")
+        Component(common_sec, "Method Security（方法安全）", "security", "@PreAuthorize, SecurityRoles")
+        Component(common_vo, "Shared model VOs（共享模型值对象）", "domain.model", "ResourceName, Permission, Resource, Effect")
     }
 }
 

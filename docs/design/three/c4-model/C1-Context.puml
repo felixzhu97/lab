@@ -1,18 +1,16 @@
 @startuml C1-Context
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
 !include ../../../developer/c4-model/style.puml
 LAYOUT_WITH_LEGEND()
-title 系统上下文 — Three
+title 系统上下文 System Context — Three
 
-Person(user, "Browser User", "浏览交互式地球仪")
+Person(user, "Browser User（浏览器用户）", "浏览交互式地球仪")
 
-System_Boundary(boundary, "Three") {
-    System(globe_app, "three", "Angular SPA\nThree.js 地球仪与飞线")
-}
+System(globe_app, "Three", "Angular SPA\nThree.js 地球仪与飞线")
 
 System_Ext(vercel, "Vercel", "静态托管与 CDN")
-System_Ext(assets, "Static Assets", "public/img 纹理")
+System_Ext(assets, "Static Assets（静态资源）", "public/img 纹理")
 
 Rel(user, globe_app, "打开主题页、拖拽地球仪", "HTTPS")
 Rel(globe_app, vercel, "部署产物", "CI / CDN")

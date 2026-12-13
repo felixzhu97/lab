@@ -1,38 +1,29 @@
 @startuml C2-Container
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
 !include ../../../developer/c4-model/style.puml
 
 LAYOUT_WITH_LEGEND()
 
-title 容器图 — Lowcode
+title 容器图 Container Diagram — Lowcode
 
-Person(developer, "开发者", "使用编辑器构建页面")
-Person(designer, "设计师", "设计主题与模板")
+Person(developer, "Developer（开发者）", "使用编辑器构建页面")
+Person(designer, "Designer（设计师）", "设计主题与模板")
 
-System_Boundary(lcp, "Lowcode") {
-    Container(spa, "Web SPA", "Next.js + React", "App Router 入口（src/app）")
-
-    Container(domains, "业务域模块", "TS + React", "canvas / component / template / theme / data / chart / form / export / collaboration")
-    Container(sharedUi, "components + hooks", "React", "共享 UI kit 与 hooks")
-    Container(sharedLib, "lib", "TypeScript", "utils、history、LocalStorage 持久化、store 组合")
+System_Boundary(lowcode, "Lowcode") {
+    Container(web_app, "Web Application（网页应用）", "Next.js + React", "可视化低代码编辑器：画布、组件库、主题、模板、本地持久化与代码导出")
 }
 
-System_Ext(browser_storage, "Browser LocalStorage", "本地项目状态持久化")
-System_Ext(vercel, "Vercel", "生产托管")
-System_Ext(cdn, "CDN", "静态资源")
+Container_Ext(browser_storage, "Browser LocalStorage", "Browser API", "本地项目状态持久化")
+Container_Ext(vercel, "Vercel", "Static Hosting", "生产托管")
+Container_Ext(cdn, "CDN", "Static Assets", "静态资源分发")
 
-Rel(developer, spa, "使用编辑器", "HTTPS")
-Rel(designer, spa, "设计页面", "HTTPS")
+Rel(developer, web_app, "构建应用", "HTTPS")
+Rel(designer, web_app, "设计页面", "HTTPS")
 
-Rel(spa, domains, "组合各业务域")
-Rel(spa, sharedUi, "共享壳层 UI")
-Rel(domains, sharedUi, "使用 primitives")
-Rel(domains, sharedLib, "状态 / 工具 / 持久化")
-Rel(sharedLib, browser_storage, "save / load", "LocalStorage")
-
-Rel(spa, vercel, "deploy")
-Rel(spa, cdn, "assets")
+Rel(web_app, browser_storage, "save / load", "LocalStorage")
+Rel(web_app, vercel, "部署", "HTTPS")
+Rel(web_app, cdn, "静态资源", "HTTPS")
 
 SHOW_LEGEND()
 @enduml

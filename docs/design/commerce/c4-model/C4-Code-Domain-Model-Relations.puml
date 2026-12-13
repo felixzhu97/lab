@@ -5,7 +5,7 @@ title 领域模型关系 — Commerce
 
 hide members
 
-!include ../../c4-model/legend-stereotype.puml
+!include ../../../developer/c4-model/legend-stereotype.puml
 
 package "Core\n核心" {
   class Order as "Order\n订单" <<Aggregate Root>> 

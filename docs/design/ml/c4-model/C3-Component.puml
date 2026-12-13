@@ -1,28 +1,28 @@
 @startuml
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
 !include ../../../developer/c4-model/style.puml
 LAYOUT_TOP_DOWN()
-title 组件图 — ML
+title 组件图 Component Diagram — ML
 
 Container_Boundary(app, "server") {
-  Component(server, "server.py", "FastAPI app shell", "build_app: module routers, lifespans, aggregated /health (main.py imports the six modules)")
-  Component(modules, "<module>/module.py", "module contract", "router, health, optional lifespan; RAG adds register_exception_handlers")
+  Component(server, "server.py（应用入口）", "FastAPI app shell", "build_app: module routers, lifespans, aggregated /health (main.py imports the six modules)")
+  Component(modules, "<module>/module.py（模块契约）", "module contract", "router, health, optional lifespan; RAG adds register_exception_handlers")
 }
 
 Container_Boundary(rag, "server/rag") {
-  Component(routers, "controller/", "FastAPI routers", "documents, query, crawler, sync, api (health); inline Pydantic DTOs; XServiceDependency")
-  Component(errors, "controller/errors.py", "exception handlers", "Domain errors -> 400 / 404 / 503 / upstream status, {detail}")
-  Component(services, "service/", "XService classes", "DocumentService, QueryService, WebpageService, SyncService; @lru_cache get_x_service()")
-  Component(indexer, "service/indexing.py", "ChunkIndexer", "Embed in batches of 10, upsert one collection")
-  Component(domain, "domain/", "dataclasses + rules", "Chunk, TextChunker, SearchHit, Answer, ExportedVectors, SyncResult, errors, system prompt")
-  Component(infra, "infra/", "adapters", "QdrantService, EmbeddingService, LlmClient, ContentApiClient, DocumentProcessor, pdf_parser, web_fetcher, reranker")
+  Component(routers, "REST API（REST ）", "FastAPI", "documents, query, crawler, sync, api (health); inline Pydantic DTOs; XServiceDependency")
+  Component(errors, "Error Handlers（异常处理）", "FastAPI", "Domain errors -> 400 / 404 / 503 / upstream status, {detail}")
+  Component(services, "Application Component（业务组件）", "Python", "DocumentService, QueryService, WebpageService, SyncService; @lru_cache get_x_service()")
+  Component(indexer, "Chunk Indexer（分块索引）", "Python", "Embed in batches of 10, upsert one collection")
+  Component(domain, "Domain Model（领域模型）", "Python", "Chunk, TextChunker, SearchHit, Answer, ExportedVectors, SyncResult, errors, system prompt")
+  Component(infra, "Infrastructure（基础设施层）", "Python", "QdrantService, EmbeddingService, LlmClient, ContentApiClient, DocumentProcessor, pdf_parser, web_fetcher, reranker")
 }
 
 Container_Boundary(ui, ":web/src/app") {
-  Component(shared, "shared/", "Angular", "helpers registry, /ml proxy, HealthService, Call, SSE, polling, module page")
-  Component(charts, "shared/ charts", "Angular + d3", "bar, line, slope, histogram, scatter, job timeline, waveform; pure math in chart-math.ts")
-  Component(pages, "<module>/", "Angular", "<module>.page.ts + <module>.service.ts (HttpClient, inline types) per module")
+  Component(shared, "shared/（共享层）", "Angular", "helpers registry, /ml proxy, HealthService, Call, SSE, polling, module page")
+  Component(charts, "shared/ charts（图表）", "Angular + d3", "bar, line, slope, histogram, scatter, job timeline, waveform; pure math in chart-math.ts")
+  Component(pages, "<module>/（模块页）", "Angular", "<module>.page.ts + <module>.service.ts (HttpClient, inline types) per module")
 }
 
 Container_Ext(qdrant, "Qdrant", "Vector DB")

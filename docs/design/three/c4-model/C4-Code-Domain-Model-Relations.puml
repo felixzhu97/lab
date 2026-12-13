@@ -8,7 +8,7 @@ title 领域模型关系 — Three
 skinparam nodesep 90
 skinparam ranksep 90
 
-!include ../../c4-model/legend-stereotype.puml
+!include ../../../developer/c4-model/legend-stereotype.puml
 
 package "Geography\n地理" {
   class GeoCoord as "GeoCoord\n地理坐标" <<Value Object>>

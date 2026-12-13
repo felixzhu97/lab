@@ -3,7 +3,7 @@
 
 视觉分轨，勿混用：
 
-- 结构 C4 — C1–C3、Deployment: [`../../../developer/c4-model/style.puml`](../../../developer/c4-model/style.puml) 官方 `C4_blue`
+- 结构 C4 — C1–C3、Deployment: [`../../../developer/c4-model/style.puml`](../../../developer/c4-model/style.puml) c4model.com / Structurizr default 描边
 - 领域模型 — `C4-Code-Domain-Model*.puml`: [`../../../developer/c4-model/style-domain.puml`](../../../developer/c4-model/style-domain.puml) 乌鸦脚 · 五类（聚合根/实体/值对象/抽象类与接口/领域事件）
 - 动态 — `C4-Dynamic-*`: 同上 `style.puml`
 

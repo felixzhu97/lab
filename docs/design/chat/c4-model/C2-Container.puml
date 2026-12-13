@@ -1,21 +1,21 @@
 @startuml
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
 !include ../../../developer/c4-model/style.puml
 LAYOUT_WITH_LEGEND()
-title 容器图 — Chat
+title 容器图 Container Diagram — Chat
 
-Person(user_web, "Web 用户", "浏览器")
-Person(user_mobile, "移动端用户", "手机 / 模拟器")
-Person(admin_user, "管理员", "运营后台")
+Person(user_web, "Web User（Web 用户）", "浏览器")
+Person(user_mobile, "Mobile User（移动端用户）", "手机 / 模拟器")
+Person(admin_user, "Admin（管理员）", "运营后台")
 
 System_Boundary(chat, "Chat") {
-  Container(web_app, "Web 应用", "Next.js / React", "Feed、Reels、探索、聊天；:4000")
-  Container(admin_app, "管理端", "Next.js", "用户与内容运营；:4001")
-  Container(mobile_app, "移动端 Expo", "Expo / React Native", "Feed、聊天、探索、通话；src/main/mobile")
-  Container(ios_app, "Chat iOS", "SwiftUI", "src/main/ios · PKCE · chat-ios · Bearer :9001")
-  Container(api_server, "API 服务", "Spring Boot / Java", "REST /api/v1；Socket.IO :9002；HTTP :9001\nJwtAuthenticationFilter 双轨 + IamUserProvisioner")
-  ContainerDb(h2db, "H2 / Postgres", "JPA + Liquibase", "用户、聊天、帖子、评论、通知")
+  Container(web_app, "Web Application（网页应用）", "Next.js / React", "Feed、Reels、探索、聊天；:4000")
+  Container(admin_app, "Admin Application（管理后台）", "Next.js", "用户与内容运营；:4001")
+  Container(mobile_app, "Mobile Application（移动应用）", "Expo / React Native", "Feed、聊天、探索、通话；src/main/mobile")
+  Container(ios_app, "iOS Application（iOS 应用）", "SwiftUI", "src/main/ios · PKCE · chat-ios · Bearer :9001")
+  Container(api_server, "API Application（API 服务）", "Spring Boot / Java", "REST /api/v1；Socket.IO :9002；HTTP :9001\nJwtAuthenticationFilter 双轨 + IamUserProvisioner")
+  ContainerDb(h2db, "Database（数据库）", "H2 / Postgres", "用户、聊天、帖子、评论、通知")
 }
 
 Container_Ext(explore_iam, "IAM", "OIDC Provider", "authorize / token / JWKS :9100")

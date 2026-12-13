@@ -1,36 +1,36 @@
 @startuml C3-Component
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
 !include ../../../developer/c4-model/style.puml
 LAYOUT_WITH_LEGEND()
-title 组件图 — Three
+title 组件图 Component Diagram — Three
 
 Container_Boundary(ui, "Angular UI (src/app + src/globe pages)") {
-    Component(nav, "NavbarComponent", "TS", "主题路由导航")
-    Component(page_light, "GlobeLightPageComponent", "TS", "/ 与 /globe-light")
-    Component(page_dark, "GlobeDarkPageComponent", "TS", "/globe-dark")
-    Component(host, "GlobeHostComponent", "TS", "canvas 挂载 + 交互")
+    Component(nav, "NavbarComponent（导航栏组件）", "TS", "主题路由导航")
+    Component(page_light, "GlobeLightPageComponent（亮色地球页组件）", "TS", "/ 与 /globe-light")
+    Component(page_dark, "GlobeDarkPageComponent（暗色地球页组件）", "TS", "/globe-dark")
+    Component(host, "GlobeHostComponent（地球宿主组件）", "TS", "canvas 挂载 + 交互")
 }
 
 Container_Boundary(globe, "Globe (src/globe)") {
-    Component(globe_svc, "GlobeService", "Service", "mount / dispose / rAF")
-    Component(globe_group, "GlobeGroup", "Group", "灯光 / 球体 / 子对象")
-    Component(land, "LandDotsGroup", "Group", "陆地蒙版 → 点")
-    Component(cfg, "globe.config", "Module", "半径 / tube / 贴图")
+    Component(globe_svc, "GlobeService（地球服务）", "Service", "mount / dispose / rAF")
+    Component(globe_group, "GlobeGroup（地球组）", "Group", "灯光 / 球体 / 子对象")
+    Component(land, "LandDotsGroup（陆地点组）", "Group", "陆地蒙版 → 点")
+    Component(cfg, "globe.config（地球配置）", "Module", "半径 / tube / 贴图")
 }
 
 Container_Boundary(route_bc, "Route (src/route)") {
-    Component(route_svc, "RouteService", "Service", "FlightRoute / DEFAULT_ROUTES")
-    Component(arc, "FlightArc", "Mesh", "飞线 tube")
-    Component(marker, "RouteMarker", "Mesh", "端点 disc")
+    Component(route_svc, "RouteService（航线服务）", "Service", "FlightRoute / DEFAULT_ROUTES")
+    Component(arc, "FlightArc（飞线弧）", "Mesh", "飞线 tube")
+    Component(marker, "RouteMarker（航线标记）", "Mesh", "端点 disc")
 }
 
 Container_Boundary(theme_bc, "Theme (src/theme)") {
-    Component(theme_svc, "ThemeService", "Service", "ThemeAppearance / RouteColor")
+    Component(theme_svc, "ThemeService（主题服务）", "Service", "ThemeAppearance / RouteColor")
 }
 
 Container_Boundary(geo_bc, "Geography (src/geography)") {
-    Component(geo, "GeoCoord / SpherePoint", "Type", "projectToSpherePoint")
+    Component(geo, "GeoCoord / SpherePoint（地理坐标/球面点）", "Type", "projectToSpherePoint")
 }
 
 Container_Boundary(ext, "Libraries") {
@@ -49,9 +49,9 @@ Rel(host, gsap, "u_maxExtrusion tween")
 Rel(host, theme_svc, "themeId → appearance")
 Rel(globe_svc, globe_group, "new GlobeGroup")
 Rel(globe_svc, route_svc, "defaultRoutes")
-Rel(globe_group, land, "LandDotsGroup")
-Rel(globe_group, arc, "FlightArc")
-Rel(globe_group, marker, "RouteMarker")
+Rel(globe_group, land, "LandDotsGroup（陆地点组）")
+Rel(globe_group, arc, "FlightArc（飞线弧）")
+Rel(globe_group, marker, "RouteMarker（航线标记）")
 Rel(globe_group, cfg, "globeConfig")
 Rel(arc, geo, "project")
 Rel(marker, geo, "project")

@@ -1,18 +1,18 @@
 @startuml
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
 !include ../../../developer/c4-model/style.puml
 LAYOUT_WITH_LEGEND()
-title 容器图 — ML
+title 容器图 Container Diagram — ML
 
-Person(engineer, "Platform engineer", "Local")
+Person(engineer, "Platform Engineer（平台工程师）", "Local")
 System_Ext(sibling_api, "Sibling API", "Product API boundary")
 
 System_Boundary(ml, "ML") {
-  Container(ui, "Model Test UI", "Angular 22, NG-ZORRO, Tailwind, d3", ":web/ :4210 (ng serve); module pages with D3 charts")
-  Container(proxy, "ML proxy", "ng serve proxy", ":web/proxy.conf.json; /ml -> ML app (prefix stripped, WS on)")
-  Container(app, "ML app", "FastAPI, uvicorn", "server/main.py :8000; modules recommendation, vision, rag, image_playground, speech, video; GET /health aggregates them")
-  ContainerDb(fixtures, "Fixture data", "JSONL", "data/finetune/ for training/ scripts")
+  Container(ui, "Web Application（网页应用）", "Angular 22, NG-ZORRO, Tailwind, d3", ":web/ :4210 (ng serve); module pages with D3 charts")
+  Container(proxy, "Dev Proxy（本地代理）", "ng serve proxy", ":web/proxy.conf.json; /ml -> ML app (prefix stripped, WS on)")
+  Container(app, "ML Application（ML 应用）", "FastAPI, uvicorn", "server/main.py :8000; modules recommendation, vision, rag, image_playground, speech, video; GET /health aggregates them")
+  ContainerDb(fixtures, "Fixture Data（示例数据）", "JSONL", "data/finetune/ for training/ scripts")
 }
 
 ContainerDb_Ext(qdrant, "Qdrant", "Vector DB", "Embedded at server/rag/data/qdrant or QDRANT_URL")

@@ -1,13 +1,13 @@
 @startuml C4-Deployment
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
 !include ../../../developer/c4-model/style.puml
 
-title 部署图 — IAM
+title 部署图 Deployment — IAM
 
 Deployment_Node(local, "Local development", "Developer machine") {
     Deployment_Node(local_proc, "Process", "Gradle bootRun / JAR") {
-        Container(iam_local, "IAM Application", "Spring Boot 4.1 + embedded Angular SPA", "HTTP :9100")
+        Container(iam_local, "IAM Application（IAM 应用）", "Spring Boot 4.1 + embedded Angular SPA", "HTTP :9100")
     }
     Deployment_Node(local_data, "Data", "File or container") {
         ContainerDb(h2, "H2 Database", "File ./data/iam", "Liquibase")
@@ -17,7 +17,7 @@ Deployment_Node(local, "Local development", "Developer machine") {
 
 Deployment_Node(prod, "Production", "Render Starter (Docker)") {
     Deployment_Node(render, "Render Web Service", "JRE 25 / HTTPS") {
-        Container(iam_prod, "IAM Application", "Spring Boot prod + embedded Angular", ":8080")
+        Container(iam_prod, "IAM Application（IAM 应用）", "Spring Boot prod + embedded Angular", ":8080")
         ContainerDb(h2_prod, "H2 File DB", "ephemeral disk", "/app/data/iam")
     }
     Rel(iam_prod, h2_prod, "JDBC")

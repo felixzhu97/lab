@@ -4,7 +4,7 @@
 
 目标态见 [`Goals.md`](../Goals.md)；勿与现行模型混写。
 
-结构图用官方 C4_blue；领域模型用乌鸦脚（IE）表示法，仅五种类型：聚合根 / 实体 / 值对象 / 抽象类与接口 / 领域事件。正交直线、双语、淡彩表头 + 白身。
+结构图用官方 Structurizr default；领域模型用乌鸦脚（IE）表示法，仅五种类型：聚合根 / 实体 / 值对象 / 抽象类与接口 / 领域事件。正交直线、双语、淡彩表头 + 白身。
 
 ## 文件
 
@@ -22,7 +22,7 @@
 ## 样式
 
 - C1 / C2 / C3 / Deployment / Dynamic —
-  `!ROUNDED_STYLE=0` → `!include C4_*` → `!include …/developer/c4-model/style.puml`
+  `!ROUNDED_STYLE=1` → `!include C4_*` → `!include …/developer/c4-model/style.puml`
 - 领域类图（Code Domain*） — `!include …/developer/c4-model/style-domain.puml`
 
 产品分册路径示例：`!include ../../../developer/c4-model/style.puml`。

@@ -1,32 +1,22 @@
 @startuml C2-Container
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
 !include ../../../developer/c4-model/style.puml
 LAYOUT_WITH_LEGEND()
-title 容器图 — Three
+title 容器图 Container Diagram — Three
 
-Person(user, "Browser User", "终端用户")
+Person(user, "Browser User（浏览器用户）", "终端用户")
 
 System_Boundary(spa, "Single Page Application") {
-    Container(ng_dev, "Angular Dev Server", "ng serve", "本地 HMR :4200")
-    Container(angular_app, "Globe App", "Angular 22 + TypeScript", "路由、主题页、NavBar")
-    Container(domains, "Domain folders", "geography / route / theme / globe", "服务、类型与 WebGL 协作")
-    Container(three_runtime, "Three.js Runtime", "Three.js + WebGL", "场景、着色器、飞线网格")
-    Container(animation, "Animation", "GSAP", "拖拽时点挤出补间")
-    Container(webgl_canvas, "WebGL Canvas", "HTML5 Canvas", "帧输出")
+    Container(web_app, "Web Application（网页应用）", "Angular 22 + Three.js + GSAP", "Globe 可视化 SPA：路由、主题页、WebGL 场景与飞线")
 }
 
-ContainerDb(texture_storage, "Texture Storage", "File System", "public/img 陆地蒙版与弧线纹理")
+Container(texture_storage, "Texture Storage（纹理存储）", "File System", "public/img 陆地蒙版与弧线纹理")
+Container_Ext(vercel, "Vercel", "Static Hosting", "生产 HTTPS 托管")
 
-Rel(user, ng_dev, "开发访问", "HTTP :4200")
-Rel(user, angular_app, "生产访问", "HTTPS (Vercel)")
-Rel(ng_dev, angular_app, "提供模块", "ESM / HMR")
-Rel(angular_app, domains, "inject services / mount", "TS import")
-Rel(angular_app, animation, "配置挤出动画", "GSAP")
-Rel(domains, three_runtime, "构建场景与材质", "Three.js API")
-Rel(three_runtime, webgl_canvas, "渲染帧", "GPU")
-Rel(domains, texture_storage, "加载贴图", "URL fetch")
-Rel(animation, domains, "更新 shader uniforms", "callback")
+Rel(user, web_app, "访问", "HTTPS")
+Rel(web_app, texture_storage, "加载贴图", "URL fetch")
+Rel(web_app, vercel, "部署", "HTTPS")
 
 SHOW_LEGEND()
 

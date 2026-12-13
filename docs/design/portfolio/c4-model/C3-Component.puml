@@ -1,37 +1,37 @@
 @startuml C3-Component
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 ' Theme before C4 includes; do not combine with !NEW_C4_STYLE=1
 
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
 !include ../../../developer/c4-model/style.puml
 
-title 组件图 — FinPulse
+title 组件图 Component Diagram — FinPulse
 
 ' ---- Clients ----
 Container_Boundary(ui, "UI applications") {
-    Component(admin_app, "Admin app", "React", "Customers, portfolios, transactions, behavior")
-    Component(portal_app, "Portal app", "React", "Portfolio, markets, watchlists")
-    Component(mobile_app, "Mobile app", "Expo", "Dashboard, watchlist, payments, blockchain demo")
-    Component(ui_pkg, "@lab/portfolio-ui + analytics", "packages/*", "Shared Emotion components & tracking")
+    Component(admin_app, "Admin App（管理应用）", "React", "Customers, portfolios, transactions, behavior")
+    Component(portal_app, "Portal App（门户应用）", "React", "Portfolio, markets, watchlists")
+    Component(mobile_app, "Mobile App（移动应用）", "Expo", "Dashboard, watchlist, payments, blockchain demo")
+    Component(ui_pkg, "@lab/portfolio-ui + analytics（组合 UI + 分析包）", "packages/*", "Shared Emotion components & tracking")
 }
 
 ' ---- Java API ----
 Container_Boundary(java, "Java API :8801") {
-    Component(auth_mod, "auth", "feature module", "Login / register / session")
-    Component(customer_mod, "customer / account", "feature module", "Customer & Account CRUD")
-    Component(market_mod, "instrument / bond / option / quote", "feature module", "Reference & quotes CRUD")
-    Component(pf_mod, "portfolio / position / watchlist", "feature module", "Holdings & watchlists")
-    Component(trade_mod, "order / trade / payment / settlement", "feature module", "Trading & money flows")
-    Component(pref_mod, "preference", "feature module", "User preferences")
-    Component(chain_mod, "blockchain", "feature module", "Demo chain endpoints")
-    Component(java_proxy, "Python proxy routes", "config / clients", "Forward analytics to :8800")
+    Component(auth_mod, "auth（认证）", "feature module", "Login / register / session")
+    Component(customer_mod, "customer / account（客户/账户）", "feature module", "Customer & Account CRUD")
+    Component(market_mod, "instrument / bond / option / quote（工具/债券/期权/行情）", "feature module", "Reference & quotes CRUD")
+    Component(pf_mod, "portfolio / position / watchlist（组合/持仓/自选）", "feature module", "Holdings & watchlists")
+    Component(trade_mod, "order / trade / payment / settlement（订单/交易/支付/结算）", "feature module", "Trading & money flows")
+    Component(pref_mod, "preference（偏好）", "feature module", "User preferences")
+    Component(chain_mod, "blockchain（区块链）", "feature module", "Demo chain endpoints")
+    Component(java_proxy, "Python proxy routes（Python 代理路由）", "config / clients", "Forward analytics to :8800")
 }
 
 ' ---- Python ----
 Container_Boundary(py, "Python Analytics :8800") {
-    Component(py_routes, "API routers", "FastAPI", "portfolio, quotes, risk, forecast, events")
-    Component(py_services, "Services / use cases", "Python", "Aggregates, VaR, ML inference")
-    Component(py_infra, "Infrastructure", "Python", "DB, Redis, Kafka, ClickHouse, MLflow")
+    Component(py_routes, "REST API（REST ）", "FastAPI", "portfolio, quotes, risk, forecast, events")
+    Component(py_services, "Application Component（业务组件）", "Python", "Aggregates, VaR, ML inference")
+    Component(py_infra, "Infrastructure（基础设施层）", "Python", "DB, Redis, Kafka, ClickHouse, MLflow")
 }
 
 ContainerDb(db, "PostgreSQL", "DB", "Shared persistence")

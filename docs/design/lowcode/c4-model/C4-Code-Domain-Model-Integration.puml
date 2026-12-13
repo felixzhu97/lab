@@ -3,7 +3,7 @@
 
 title 系统对接 — Lowcode
 
-!include ../../c4-model/legend-stereotype-integration.puml
+!include ../../../developer/c4-model/legend-stereotype-integration.puml
 
 package "探索 Lowcode\nLowcode" {
   package "Core Domain\n核心领域" {

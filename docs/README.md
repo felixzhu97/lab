@@ -15,7 +15,7 @@
 
 凡 PlantUML 图：连线一律正交，禁止曲线。样式入口：
 [`c4-model/style-domain.puml`](developer/c4-model/style-domain.puml)（领域乌鸦脚）与
-[`c4-model/style.puml`](developer/c4-model/style.puml)（结构 C4）。动态图命名
+[`c4-model/style.puml`](developer/c4-model/style.puml)（结构 C4：c4model.com / Structurizr default）。迁移验收见 [migrations/](developer/migrations/)。动态图命名
 `C4-Dynamic-<Scenario>.puml`，置于各产品 `c4-model/dynamics/`。
 
 ## 总览

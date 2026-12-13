@@ -1,5 +1,5 @@
 @startuml C2-Container
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
 !include style.puml
 LAYOUT_TOP_DOWN()

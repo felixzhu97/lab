@@ -7,7 +7,7 @@ title 领域模型关系 — AI
 
 hide members
 
-!include ../../c4-model/legend-stereotype.puml
+!include ../../../developer/c4-model/legend-stereotype.puml
 
 ' ── Domain Kernel ──────────────────────────────────────────
 package "Domain Kernel\n领域内核" as pkg_base {

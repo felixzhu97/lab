@@ -1,56 +1,36 @@
 @startuml C1-Context
-!ROUNDED_STYLE=0
+!ROUNDED_STYLE=1
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
 !include ../../../developer/c4-model/style.puml
 
-title 系统上下文 — AI Chat & Agent Platform
+title 系统上下文 System Context — AI Chat & Agent Platform
 
-Person(user, "User", "Chat, RAG, Agent/workflows, image/TTS; optional Vision/MCP/Eval/ASR\nSigns in via Web or AI iOS (IAM PKCE)")
-Person(admin, "Admin / Developer", "Eval, text analysis, metrics, feature flags, API integration")
+Person(user, "User（用户）", "对话、文档、Agent / 工作流、工具、图像 / 语音\n经 Web 或 AI iOS 登录（IAM PKCE）")
+Person(admin, "Admin / Developer（管理员/开发者）", "评估、文本分析、指标看板、功能开关、API 集成")
 
-System_Boundary(ai_platform, "AI Chat & Agent Platform") {
-    System(frontend, "Web Frontend", "Angular 22 + TypeScript\nVercel (prod) / ng serve :4200 (dev)")
-    System(ios_app, "AI iOS", "SwiftUI src/main/ios\nPublic OIDC client ai-ios + PKCE")
-    System(backend, "AI Platform Backend", "Spring Boot 4.1 / Java 25 / Spring AI 2.0\nGradle :9000 (dev) / Render :8080 (prod)\nOAuth2 Resource Server (IAM JWT)")
-}
+System(ai, "AI Chat & Agent Platform", "Chat / RAG / Agent 工作流 / 图像 / TTS / 评估\nWeb（Angular）+ AI iOS + Spring Boot 后端")
 
-System_Ext(explore_iam, "IAM", "OIDC Provider :9100\nDiscovery / authorize / token / JWKS\nSCIM 2.0 Client (provisioning hub)")
-System_Ext(launchdarkly, "LaunchDarkly", "Feature flags")
-System_Ext(datadog, "Datadog (us5)", "RUM; optional APM")
-System_Ext(deepseek_api, "DeepSeek API", "LLM")
-System_Ext(openai_api, "OpenAI API", "DALL-E + TTS")
-System_Ext(serper_api, "Serper.dev API", "Web search")
-System_Ext(resend_api, "Resend", "Automations email")
-System_Ext(h2_db, "H2 Embedded", "Sessions + vectors (default)")
-System_Ext(ollama, "Ollama [local]", "Embedding + multimodal RAG")
-System_Ext(tesseract, "Tesseract OCR [local]", "OCR")
-System_Ext(speech, "ml speech [local]", "Qwen3-ASR + TTS")
-System_Ext(onnx_vision, "Image Analysis ONNX [local]", "Caption / Detect")
+System_Ext(explore_iam, "IAM", "OIDC Provider：authorize / token / JWKS；SCIM 2.0 Provisioning")
+System_Ext(deepseek_api, "DeepSeek API", "LLM 文本生成")
+System_Ext(openai_api, "OpenAI API", "DALL-E 图像生成 + TTS")
+System_Ext(serper_api, "Serper.dev API", "Web 搜索")
+System_Ext(resend_api, "Resend", "自动化邮件")
+System_Ext(launchdarkly, "LaunchDarkly", "功能开关")
+System_Ext(datadog, "Datadog", "RUM + 可选 APM")
 
-Rel(user, frontend, "Uses Web UI", "HTTPS")
-Rel(user, ios_app, "Uses native app", "iOS")
-Rel(user, explore_iam, "Login / consent", "OIDC / PKCE")
-Rel(admin, launchdarkly, "Configure flags", "HTTPS")
-Rel(admin, backend, "Eval / text analysis / metrics", "HTTPS")
-Rel(frontend, backend, "REST / SSE / WebSocket", "HTTPS")
-Rel(ios_app, explore_iam, "Authorize + token (PKCE)", "HTTPS")
-Rel(ios_app, backend, "API Bearer access_token", "HTTPS :9000")
-Rel(backend, explore_iam, "OIDC discovery / JWKS validate", "HTTPS")
-Rel(explore_iam, backend, "Provision accounts /scim/v2/Users", "SCIM 2.0 / HTTPS")
+Rel(user, ai, "对话 / 生成图像 / 运行 Agent", "HTTPS / iOS")
+Rel(user, explore_iam, "登录 / 授权", "OIDC / PKCE")
+Rel(admin, ai, "评估 / 文本分析 / 指标看板", "HTTPS")
+Rel(admin, launchdarkly, "配置功能开关", "HTTPS")
 
-Rel(frontend, launchdarkly, "Client SDK", "HTTPS")
-Rel(frontend, datadog, "RUM", "HTTPS")
-Rel(backend, launchdarkly, "Server SDK", "HTTPS")
-Rel(backend, datadog, "APM (optional)", "HTTPS")
-Rel(backend, deepseek_api, "LLM", "HTTPS")
-Rel(backend, openai_api, "Image + TTS", "HTTPS")
-Rel(backend, serper_api, "Web search", "HTTPS")
-Rel(backend, resend_api, "Automations mail", "HTTPS")
-Rel(backend, h2_db, "JDBC", "embedded")
-Rel_Back(backend, ollama, "Embedding + vision RAG [dev]", "HTTP")
-Rel_Back(backend, tesseract, "OCR [dev]", "JNA")
-Rel_Back(backend, speech, "ASR / TTS [dev]", "HTTP/WS :8000")
-Rel_Back(backend, onnx_vision, "Caption / Detect [dev]", "file I/O")
+Rel(ai, explore_iam, "校验 JWT / 发现 JWKS", "HTTPS")
+Rel(explore_iam, ai, "下发账户 /scim/v2/Users", "SCIM 2.0 / HTTPS")
+Rel(ai, deepseek_api, "生成文本", "HTTPS")
+Rel(ai, openai_api, "生成图像 / 语音", "HTTPS")
+Rel(ai, serper_api, "搜索网页", "HTTPS")
+Rel(ai, resend_api, "发送自动化邮件", "HTTPS")
+Rel(ai, launchdarkly, "读取功能开关", "HTTPS")
+Rel(ai, datadog, "上报 RUM / APM", "HTTPS")
 
 SHOW_LEGEND()
 @enduml

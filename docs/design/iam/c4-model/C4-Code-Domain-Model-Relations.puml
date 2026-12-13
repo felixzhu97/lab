@@ -7,7 +7,7 @@ title 领域模型关系 — IAM
 
 hide members
 
-!include ../../c4-model/legend-stereotype.puml
+!include ../../../developer/c4-model/legend-stereotype.puml
 
 package "Domain Kernel\n领域内核" as pkg_kernel {
   class "AbstractImmutableEntity\n不可变实体基类" as AbstractImmutableEntity<IdT> <<Entity>> 
