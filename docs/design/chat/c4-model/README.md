@@ -12,7 +12,6 @@ Chat 架构视图。源为 `.puml`；PNG 可选。术语见 [Glossary](../../Glo
 - `C2-Container.puml` — C2: 容器（Web / Admin / Expo / SwiftUI iOS / Spring / IAM）
 - `C3-Component.puml` — C3: 组件（Web + Expo + iOS + 双轨 JWT）
 - `C4-Code-Domain-Model.puml` — Code: 领域模型
-- `C4-Code-Domain-Model-Plan.puml` — Code: 规划差分（少聚合根、简化命名；绿增/红删）
 - `C4-Deployment.puml` — Deployment: 本地开发（IAM :9100 + Chat :9001）
 - `style.puml` — Shared: 结构图规范副本（内联用）
 
@@ -52,23 +51,6 @@ Java feature 包：`controller` / `service` / `domain.model`（无 `domain.vo`�
 
 客户端 Local Chat Projection（Web / Expo）：`ChatCatalog` / `ChatThread` /
 `Message` + 值对象均在 `domain/model`；线缆 SSoT：`src/main/im-contract/openapi.yaml`。
-
-### Plan
-
-[C4-Code-Domain-Model-Plan.puml](C4-Code-Domain-Model-Plan.puml)
-
-相对 as-built 的**规划差分**（绿增 / 红删）：少聚合根、简化命名与关系。
-
-- 服务端聚合根：`User` / `Chat` / `Post`；`Message` 降为 Chat 内实体；`Group` 降为实体（会话用 `Chat`）
-- 命名从 Glossary：`ChatUser→User`、`SocialPost→Post`、`ActivityNotification→Notification`
-- 客户端：仅 `ChatThread` 为聚合根；`ChatCatalog` 为 ReadModel；消息实体 `ThreadMessage`
-- 行为收敛：`Chat.ensureParticipant`；可选服务端 `clientMsgId`
-
-```bash
-cd docs/design/chat/c4-model && plantuml -tpng -o png C4-Code-Domain-Model-Plan.puml
-```
-
----
 
 ## Deployment
 
