@@ -50,7 +50,7 @@ dependencies {
     implementation("org.springframework.ai:spring-ai-starter-model-anthropic")
     implementation("org.springaicommunity:spring-ai-agent-utils:0.14.0")
     implementation("org.springframework.ai:spring-ai-tool-search-advisor")
-    implementation("com.launchdarkly:launchdarkly-java-server-sdk:7.19.2")
+    implementation("com.launchdarkly:launchdarkly-java-server-sdk:7.20.0")
     implementation("com.github.ben-manes.caffeine:caffeine")
     implementation(libs.scim2.sdk.common)
     implementation("com.fasterxml.jackson.core:jackson-databind")
@@ -91,7 +91,7 @@ if (!cloudMinimal) {
         implementation("org.springframework.ai:spring-ai-starter-mcp-server-webmvc")
         implementation("org.springframework.ai:spring-ai-starter-mcp-client")
         implementation("com.microsoft.onnxruntime:onnxruntime:1.32.0")
-        implementation("net.sourceforge.tess4j:tess4j:5.21.0")
+        implementation("net.sourceforge.tess4j:tess4j:5.22.0")
     }
 } else {
     // Compile against APIs; omit from runtime fat JAR (plus bootJar class excludes).
@@ -99,7 +99,7 @@ if (!cloudMinimal) {
         compileOnly("org.springframework.ai:spring-ai-starter-mcp-server-webmvc")
         compileOnly("org.springframework.ai:spring-ai-starter-mcp-client")
         compileOnly("com.microsoft.onnxruntime:onnxruntime:1.32.0")
-        compileOnly("net.sourceforge.tess4j:tess4j:5.21.0")
+        compileOnly("net.sourceforge.tess4j:tess4j:5.22.0")
     }
 }
 
