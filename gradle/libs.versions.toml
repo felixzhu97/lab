@@ -4,11 +4,11 @@ checkstyle = "10.21.4"
 jacoco = "0.8.13"
 spotless = "8.12.0"
 google-java-format = "1.30.0"
-spring-boot = "4.2.0"
+spring-boot = "4.2.1"
 spring-dependency-management = "1.1.7"
 nx-project-graph = "0.1.27"
 archunit = "1.5.1"
-scim2-sdk = "6.1.0"
+scim2-sdk = "6.1.1"
 
 [libraries]
 spotless-gradle-plugin = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }
